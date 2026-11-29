@@ -20,6 +20,14 @@ class Etablissement:
         return self._cout
 
     @property
+    def nom(self)->int:
+        return self._nom
+
+    @property
+    def type(self)->int:
+        return self._type
+
+    @property
     def nom(self)->str:
         return self._nom
   
