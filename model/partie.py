@@ -1,0 +1,193 @@
+import random
+from joueur import Joueur
+from reserve import Reserve
+from ia import IA
+
+class Partie:
+    def __init__(self, joueurs:list["Joueur"]):
+        if len(joueurs) < 2 or len(joueurs) > 4:
+            raise ValueError("Une partie doit comporter entre 2 et 4 joueurs")
+        self._joueurs = joueurs
+        self._rng = random.Random(graine) 
+        self._reserve=Reserve()
+        self._joueur_actuel = 0
+
+#prendre en compte : 1 tour par joueur avant que qqn ait "Gare", paiement avant revenu, 
+
+    def lancer_des(self, nb_des):
+        """Lance nb_des dés et renvoie la liste des résultats."""
+        resultats = []
+        for _ in range(nb_des):
+            de = self.rng.randint(1, 6) 
+            resultats.append(de)
+        return resultats 
+
+    def tour_joueur(self):     # relancer : simule le choix du joueur de relancer ses dés. Cette option n'a d'effet que si le joueur possède la Tour radio (règle du livret : "une fois par tour, vous pouvez choisir de relancer vos dés")
+        """Déroule un tour complet du joueur courant."""
+        joueur = self.joueurs[self._indice_courant] # le joueur courant
+    
+        nb_des = 1
+        if joueur.ville.a_monument("Gare"):
+           nb_des = 2
+        resultats = self.lancer_des(nb_des)     # lancer nb_des dé avec lancer_des
+           
+        for monument in joueur.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
+            if isinstance(monument, Tour_radio):
+                resultats = monument.appliquer_effet(self, resultats)
+
+        rejoue = False
+
+        for monument in joueur.ville.monuments:
+            if isinstance(monument, Parc_attraction):
+                rejoue = monument.rejouer(resultats)
+    
+        rejoue = False         
+        
+        total = sum(resultats)      # additionner les dés avec sum(...)
+
+        self.paiement_rouges(total)
+        self.revenu(total)
+        self.paiement_violets(total)
+        self.achat_cartes()
+
+        if not rejoue:             # "not" inverse : si ce n'est pas le cas
+          self.joueur_suivant()
+
+        
+
+        return resultats, total
+
+    def joueur_suivant(self):
+    #Passe la main au joueur suivant (sens horaire). Convention du projet : l'ordre de la liste self.joueurs est l'ordre des joueurs autour de la table, dans le sens horaire. Passer au joueur d'indice + 1 revient donc à passer au joueur suivant dans le sens horaire, comme l'impose la règle du jeu
+            self._joueur_actuel = (self._joueur_actuel + 1)%len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
+
+    def jouer(self):
+        pass
+
+
+    #cartes rouges (paiement joueur actuel vers les autres)
+    def paiement_rouges(self, resultat:int):
+        n = len(self.joueurs)
+        joueur_actuel=self._joueur[self._joueur_actuel]
+
+        for i in range(1, n):
+            indice = (self.joueur_actuel - i) % n #sens antihoraire, on retire 1 pour partir dans l'autre sens
+            adversaire = self.joueurs[indice]
+
+            for etablissement in adversaire.ville.etablissements:
+                if isinstance(etablissement, Rouge) and etablissement.est_active(resultat, False): #isinstance sert à verifier qu'un objet appartient à une certaine classe
+                    etablissement.appliquer_effet(adversaire, joueur_actuel)
+
+    #chaine de tele ou stade (paiement des autres vers le joueur actuel)
+    def paiement_violets(self, resultat:int):
+        n = len(self.joueurs)
+        joueur_actuel=self._joueur[self._joueur_actuel]
+        
+        for etablissement in joueur_actuel.ville.etablissement:
+            if isinstance(etablissement, Violet) and etablissement.est_active(resultat, True):
+                etablissement.appliquer_effet(self, joueur_actuel)
+
+
+    def revenu(self, resultat: int):
+        joueur_actuel = self._joueurs[self._joueur_actuel]
+
+        for joueur in self._joueurs:
+            mon_tour = (joueur == joueur_actuel)
+
+            for etablissement in joueur.ville.etablissements:
+                if isinstance(etablissement, Vert) or isinstance(etablissement, Bleu):
+                    if etablissement.est_active(resultat, mon_tour):
+                        etablissement.appliquer_effet(joueur)
+
+    def souhaite_relancer(self):
+        reponse = input("Souhaitez-vous relancer et supprimer votre ancien jet ? (1 = Oui, 0 = Non) : ") 
+        return reponse == "1"
+
+    def souhaite_acheter(self) -> bool:
+        reponse = input("Souhaitez-vous acheter une carte ? (1 = Oui, 0 = Non) : ")
+        return reponse == "1"
+
+    def achat_cartes(self):
+        if not self.souhaite_acheter(): # on demande si le joueur veut acheter
+            return False
+        
+        nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
+
+        joueur = self._joueurs[self._joueur_actuel]
+
+        #cas1 :Etablissemnt
+        if nom in self._reserve._cartes: # verifie si c'est un établissement
+            if not self._reserve.est_disponible(nom):
+                print("Cette carte n'est plus disponible.")
+                return False     
+            
+            carte = self._reserve._cartes[nom]["objet"] # ici j'ai recupere l'objet 
+                                                       #pour pouvoir acceder au cout de la carte
+            prix = carte.cout
+
+            if joueur.argent >= prix:
+                joueur.payer(prix)
+                carte = self._reserve.prendre_carte(nom)
+                joueur.ville.ajouter_carte(carte) 
+                return True 
+            
+            print("Le joueur n'a pas assez d'argent")
+            return False
+
+        # Cas 2: monument
+        else:
+            for monument in joueur.ville.monuments:
+
+                if monument.nom == nom:
+
+                    if monument.construit:
+                        print("Monument déjà construit")
+                        return False
+
+                    if joueur.argent >= monument.cout:
+                        joueur.payer(monument.cout)
+                        monument.construire()
+                        return True
+
+                    print("Pas assez d'argent")
+                    return False
+
+            print("Ce monument n'existe pas.")
+            return False
+
+    def choisir_carte(self, joueur:"Joueur"):
+        pass
+
+    def choisir_joueur(self):
+        proprietaire = self._joueurs[self._joueur_actuel]
+        
+        #cas1: IA
+        if isinstance(proprietaire, IA):
+            return proprietaire.choisir_joueur(self) #on appelle choisir_joueur() de la classe IA retourne directement l'adversaire
+        
+        #cas2: humain
+        else:
+            adversaires = []
+        
+            for joueur in self._joueurs:
+                if joueur != proprietaire:
+                    adversaires.append(joueur) #on recupere la liste des adversaires
+        
+            for i in range(len(adversaires)):
+                print(i + 1, adversaires[i].nom)#on affiche les adversaires numerotes avec leurs noms, i+1 juste pour commencer a compter a partir de 1
+                
+            choix = input("Choisissez un adversaire : ")
+            while not choix.isdigit() or int(choix)<1 or int(choix)>len(adversaires):#.isdigit permet de verifier entier>0
+                choix = input("Choix invalide. Réessayez : ")
+        
+            return adversaires[int(choix) - 1] #-1 car les indices commencent a 0 et int() car choix est str
+
+    def echanger_carte(self, joueur1: "Joueur", joueur2:"Joueur", carte1:"Etablissement", carte2:"Etablissement"):
+        joueur1.ville.retirer_carte(carte1)
+        joueur2.ville.retirer_carte(carte2)
+
+        joueur1.ville.ajouter_carte(carte2)
+        joueur2.ville.ajouter_carte(carte1)
+
+    def victoire(self):
+        pass
