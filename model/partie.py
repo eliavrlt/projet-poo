@@ -13,10 +13,19 @@ class Partie:
         self._rng = random.Random(graine) 
         self._reserve=Reserve()
         self._indice_courant = 0
+        self._gagnant=None
 
-        @property  
+    @property
+    def indice_courant(self)->int:
+        return self._indice_courant
+
+     @property  
     def joueur_actuel(self) -> "Joueur":
         return self._joueurs[self._indice_courant]
+
+    @property
+    def gagnant(self):
+        return self._gagnant    
 
 #prendre en compte : 1 tour par joueur avant que qqn ait "Gare", paiement avant revenu, 
 
@@ -30,24 +39,24 @@ class Partie:
 
     def tour_joueur(self):     # relancer : simule le choix du joueur de relancer ses dés. Cette option n'a d'effet que si le joueur possède la Tour radio (règle du livret : "une fois par tour, vous pouvez choisir de relancer vos dés")
         """Déroule un tour complet du joueur courant."""
-        joueur = self.joueurs[self._indice_courant] # le joueur courant
     
         nb_des = 1
-        if joueur.ville.a_monument("Gare"):
-           nb_des = 2
-        resultats = self.lancer_des(nb_des)     # lancer nb_des dé avec lancer_des
+
+        for monument in self.joueur_actuel.ville.monuments:
+            if isinstance(monument, Gare):
+                nb_des = monument.appliquer_effet()
+
+        resultats = self.lancer_des(nb_des)
            
-        for monument in joueur.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
+        for monument in self.joueur_actuel.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
             if isinstance(monument, Tour_radio):
                 resultats = monument.appliquer_effet(self, resultats)
 
         rejoue = False
 
-        for monument in joueur.ville.monuments:
+        for monument in self.joueur_actuel.ville.monuments:
             if isinstance(monument, Parc_attraction):
-                rejoue = monument.rejouer(resultats)
-    
-        rejoue = False         
+                rejoue = monument.rejouer(resultats)        
         
         total = sum(resultats)      # additionner les dés avec sum(...)
 
@@ -56,22 +65,22 @@ class Partie:
         self.paiement_violets(total)
         self.achat_cartes()
 
+        if self.victoire() :        # Victoire : on vérifie AVANT de passer la main (victoire lit le joueur actuel)
+            self._gagnant = self.joueur_actuel
+            return resultats, total
+        
         if not rejoue:             # "not" inverse : si ce n'est pas le cas
           self.joueur_suivant()
 
-        
 
         return resultats, total
 
     def joueur_suivant(self):
     #Passe la main au joueur suivant (sens horaire). Convention du projet : l'ordre de la liste self.joueurs est l'ordre des joueurs autour de la table, dans le sens horaire. Passer au joueur d'indice + 1 revient donc à passer au joueur suivant dans le sens horaire, comme l'impose la règle du jeu
-            self._joueur_actuel = (self._joueur_actuel + 1)%len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
+            self._joueur_actuel = (self._indice_courant + 1)%len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
 
     def jouer(self):
-        """Fait jouer des tours jusqu'à ce qu'un joueur gagne. Renvoie le gagnant."""
-        while self.gagnant is None:
-            self.tour_joueur()
-        return self._gagnant
+        pass
 
 
     #cartes rouges (paiement joueur actuel vers les autres)
@@ -94,10 +103,9 @@ class Partie:
 
 
     def revenu(self, resultat: int):
-        joueur_actuel = self._joueurs[self._joueur_actuel]
 
         for joueur in self._joueurs:
-            mon_tour = (joueur == joueur_actuel)
+            mon_tour = (joueur == self.joueur_actuel)
 
             for etablissement in joueur.ville.etablissements:
                 if isinstance(etablissement, Vert) or isinstance(etablissement, Bleu):
@@ -118,8 +126,6 @@ class Partie:
         
         nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
 
-        joueur = self._joueurs[self._joueur_actuel]
-
         #cas1 :Etablissemnt
         if nom in self._reserve._cartes: # verifie si c'est un établissement
             if not self._reserve.est_disponible(nom):
@@ -130,10 +136,10 @@ class Partie:
                                                        #pour pouvoir acceder au cout de la carte
             prix = carte.cout
 
-            if joueur.argent >= prix:
-                joueur.payer(prix)
+            if self.joueur_actuel.argent >= prix:
+                self.joueur_actuel.payer(prix)
                 carte = self._reserve.prendre_carte(nom)
-                joueur.ville.ajouter_carte(carte) 
+                self.joueur_actuel.ville.ajouter_carte(carte) 
                 return True 
             
             print("Le joueur n'a pas assez d'argent")
@@ -141,7 +147,7 @@ class Partie:
 
         # Cas 2: monument
         else:
-            for monument in joueur.ville.monuments:
+            for monument in self.joueur_actuel.ville.monuments:
 
                 if monument.nom == nom:
 
@@ -149,8 +155,8 @@ class Partie:
                         print("Monument déjà construit")
                         return False
 
-                    if joueur.argent >= monument.cout:
-                        joueur.payer(monument.cout)
+                    if self.joueur_actuel.argent >= monument.cout:
+                        self.joueur_actuel.payer(monument.cout)
                         monument.construire()
                         return True
 
