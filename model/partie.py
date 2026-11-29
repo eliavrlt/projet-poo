@@ -12,7 +12,11 @@ class Partie:
         self._joueurs = joueurs
         self._rng = random.Random(graine) 
         self._reserve=Reserve()
-        self._joueur_actuel = 0
+        self._indice_courant = 0
+
+        @property  
+    def joueur_actuel(self) -> "Joueur":
+        return self._joueurs[self._indice_courant]
 
 #prendre en compte : 1 tour par joueur avant que qqn ait "Gare", paiement avant revenu, 
 
@@ -69,25 +73,21 @@ class Partie:
 
     #cartes rouges (paiement joueur actuel vers les autres)
     def paiement_rouges(self, resultat:int):
-        n = len(self.joueurs)
-        joueur_actuel=self._joueur[self._joueur_actuel]
+        n = len(self._joueurs)
 
         for i in range(1, n):
-            indice = (self.joueur_actuel - i) % n #sens antihoraire, on retire 1 pour partir dans l'autre sens
-            adversaire = self.joueurs[indice]
+            indice = (self._indice_courant - i) % n #sens antihoraire, on retire 1 pour partir dans l'autre sens
+            adversaire = self._joueurs[indice]
 
             for etablissement in adversaire.ville.etablissements:
                 if isinstance(etablissement, Rouge) and etablissement.est_active(resultat, False): #isinstance sert à verifier qu'un objet appartient à une certaine classe
-                    etablissement.appliquer_effet(adversaire, joueur_actuel)
+                    etablissement.appliquer_effet(adversaire, self.joueur_actuel)
 
     #chaine de tele ou stade (paiement des autres vers le joueur actuel)
-    def paiement_violets(self, resultat:int):
-        n = len(self.joueurs)
-        joueur_actuel=self._joueur[self._joueur_actuel]
-        
-        for etablissement in joueur_actuel.ville.etablissement:
+    def paiement_violets(self, resultat:int):     
+        for etablissement in self.joueur_actuel.ville.etablissements:
             if isinstance(etablissement, Violet) and etablissement.est_active(resultat, True):
-                etablissement.appliquer_effet(self, joueur_actuel)
+                etablissement.appliquer_effet(self, self.joueur_actuel)
 
 
     def revenu(self, resultat: int):
