@@ -189,5 +189,9 @@ class Partie:
         joueur1.ville.ajouter_carte(carte2)
         joueur2.ville.ajouter_carte(carte1)
 
-    def victoire(self):
-        pass
+    def victoire(self) -> bool:
+        """Renvoie True si le joueur actuel a construit ses 4 monuments."""
+        for monument in self.joueur_actuel.ville.monuments:
+            if not monument.construit:     # un seul monument non construit suffit : pas gagné
+                return False
+        return True
