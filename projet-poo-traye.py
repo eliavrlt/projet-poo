@@ -3,20 +3,20 @@ TODO POUR L'ASSEMBLAGE (dimanche)
 Base : la classe Partie de Traye (graine, liste de dés, effets, Parc, victoire).
 
 --- À DEMANDER À ELIA (cartes, Joueur, Ville, Reserve) ---
- 1. Garder UNE SEULE classe Ville, Monument, Reserve (avec Ryma).
- 2. Joueur.__init__ : remplacer self._argent=3 par self._argent = argent.
- 3. Ville : ajouter les propriétés "etablissements" et "monuments"
+ 1. Garder UNE SEULE classe Ville, Monument, Reserve (avec Ryma). (good)
+ 2. Joueur.__init__ : remplacer self._argent=3 par self._argent = argent (good)
+ 3. Ville : ajouter les propriétés "etablissements" et "monuments" (good)
     (Partie lit joueur.ville.etablissements et joueur.ville.monuments).
  4. Ville : garder a_monument(nom) (Partie l'appelle pour la Gare,
-    la Tour radio et le Parc d'attractions).
- 5. Numéros des cartes : Forêt = 5, Mine = 9, Marché de fruits et légumes = 11 et 12.
- 6. Noms : "Supérette" dans la Reserve et "Superette" dans la carte (une seule orthographe).
+    la Tour radio et le Parc d'attractions). (good)
+ 5. Numéros des cartes : Forêt = 5, Mine = 9, Marché de fruits et légumes = 11 et 12. (good)
+ 6. Noms : "Supérette" dans la Reserve et "Superette" dans la carte (une seule orthographe). (good)
  7. Cartes violettes (Stade, Chaîne, Centre d'affaires) : elles ont encore des
     appliquer_effet différents, et aucune n'est appelée par Partie.revenus.
-    À régler ensemble, en dernier.
+    À régler ensemble, en dernier. (good)
 
 --- À DEMANDER À RYMA (IA et choix des joueurs) ---
- 1. Envoyer le fichier ia.py (sa Partie fait "from ia import IA", mais on ne l'a surement pas encore fait).
+ 1. Envoyer le fichier ia.py (sa Partie fait "from ia import IA", mais on ne l'a surement pas encore fait). (good)
  2. Intégrer dans MA Partie : le contrôle de 2 à 4 joueurs, le choix de
     1 ou 2 dés avec la Gare, choisir_joueur, la branche IA de achat_cartes.
  3. À NE PAS prendre : lancer_de (somme, sans graine : on a besoin de la liste
