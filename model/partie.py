@@ -104,8 +104,8 @@ class Partie:
 
     #chaine de tele ou stade (paiement des autres vers le joueur actuel)
     def paiement_violets(self, resultat:int):     
-        for etablissement in self.joueur_actuel.ville.etablissements:
-            if isinstance(etablissement, Violet) and etablissement.est_active(resultat, True).copy(): #on rajoute copy() parce que si le centre d'affaire echange une carte, on peut rater l'activation de Stade ou Chaine si elles sont echangées
+        for etablissement in self.joueur_actuel.ville.etablissements.copy():
+            if isinstance(etablissement, Violet) and etablissement.est_active(resultat, True): #on rajoute copy() parce que si le centre d'affaire echange une carte, on peut rater l'activation de Stade ou Chaine si elles sont echangées
                 etablissement.appliquer_effet(self, self.joueur_actuel)
 
 
