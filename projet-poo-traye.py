@@ -3,9 +3,9 @@ TODO POUR L'ASSEMBLAGE (dimanche)
 Base : la classe Partie de Traye (graine, liste de dés, effets, Parc, victoire).
 
 --- À DEMANDER À ELIA (cartes, Joueur, Ville, Reserve) ---
- 1. Garder UNE SEULE classe Ville, Monument, Reserve (avec Ryma).
- 2. Joueur.__init__ : remplacer self._argent=3 par self._argent = argent.
- 3. Ville : ajouter les propriétés "etablissements" et "monuments"
+ 1. Garder UNE SEULE classe Ville, Monument, Reserve (avec Ryma). (good)
+ 2. Joueur.__init__ : remplacer self._argent=3 par self._argent = argent (good)
+ 3. Ville : ajouter les propriétés "etablissements" et "monuments" (good)
     (Partie lit joueur.ville.etablissements et joueur.ville.monuments).
  4. Ville : garder a_monument(nom) (Partie l'appelle pour la Gare,
     la Tour radio et le Parc d'attractions).
