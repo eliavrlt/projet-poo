@@ -36,7 +36,6 @@ class Gare(Monument):
         return 1
     
 
-
 class Centre_commercial(Monument):
     def __init__(self):
         super().__init__("Centre commercial", 10)
@@ -62,3 +61,5 @@ class Tour_radio(Monument):
         if self.construit and partie.souhaite_relancer():
             return partie.lancer_des(len(resultats))
         return resultats
+
+    

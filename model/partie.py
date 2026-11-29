@@ -2,6 +2,8 @@ import random
 from joueur import Joueur
 from reserve import Reserve
 from model.ia import IA
+from monument import Monument, Tour_radio, Parc_attraction, Gare
+from etablissement import Etablissement, Rouge, Violet, Bleu, Vert
 
 class Partie:
     def __init__(self, joueurs:list["Joueur"], graine=None):
