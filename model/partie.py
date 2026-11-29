@@ -1,7 +1,7 @@
 import random
 from joueur import Joueur
 from reserve import Reserve
-from ia import IA
+from model.ia import IA
 
 class Partie:
     def __init__(self, joueurs:list["Joueur"]):
