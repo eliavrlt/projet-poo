@@ -4,7 +4,7 @@ from reserve import Reserve
 from model.ia import IA
 
 class Partie:
-    def __init__(self, joueurs:list["Joueur"]):
+    def __init__(self, joueurs:list["Joueur"], graine=None):
         if len(joueurs) < 2 or len(joueurs) > 4:
             raise ValueError("Une partie doit comporter entre 2 et 4 joueurs")
         self._joueurs = joueurs
