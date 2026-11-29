@@ -16,10 +16,14 @@ class Partie:
         self._gagnant=None
 
     @property
+    def joueurs(self):
+        return self._joueurs
+
+    @property
     def indice_courant(self)->int:
         return self._indice_courant
 
-     @property  
+    @property  
     def joueur_actuel(self) -> "Joueur":
         return self._joueurs[self._indice_courant]
 
@@ -33,7 +37,7 @@ class Partie:
         """Lance nb_des dés et renvoie la liste des résultats."""
         resultats = []
         for _ in range(nb_des):
-            de = self.rng.randint(1, 6) 
+            de = self._rng.randint(1, 6) 
             resultats.append(de)
         return resultats 
 
@@ -77,10 +81,13 @@ class Partie:
 
     def joueur_suivant(self):
     #Passe la main au joueur suivant (sens horaire). Convention du projet : l'ordre de la liste self.joueurs est l'ordre des joueurs autour de la table, dans le sens horaire. Passer au joueur d'indice + 1 revient donc à passer au joueur suivant dans le sens horaire, comme l'impose la règle du jeu
-            self._joueur_actuel = (self._indice_courant + 1)%len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
+            self._indice_courant = (self._indice_courant + 1)%len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
 
     def jouer(self):
-        pass
+        """Fait jouer des tours jusqu'à ce qu'un joueur gagne. Renvoie le gagnant."""
+        while self.gagnant is None:
+            self.tour_joueur()
+        return self._gagnant
 
 
     #cartes rouges (paiement joueur actuel vers les autres)
@@ -170,7 +177,7 @@ class Partie:
         pass
 
     def choisir_joueur(self):
-        proprietaire = self._joueurs[self._joueur_actuel]
+        proprietaire = self.joueur_actuel
         
         #cas1: IA
         if isinstance(proprietaire, IA):
