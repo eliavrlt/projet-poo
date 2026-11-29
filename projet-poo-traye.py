@@ -98,6 +98,12 @@ class Partie:
             for carte in proprietaire.ville.etablissements:
                 if isinstance(carte, Rouge) and carte.est_active(total, False):       # isinstance(carte, Rouge) veut dire « cette carte est-elle une carte rouge ? ». On l'utilise parce que les trois couleurs n'ont pas la même signature d'appliquer_effet, donc on s'adapte à chacune sans lui demander de changer.
                     carte.appliquer_effet(proprietaire, self.joueur_actuel )
+ 
+    def paiements_violets(self, total):
+        """Cartes violettes du joueur actuel (Stade, Chaîne de télévision) : les autres le paient."""
+        for carte in self.joueur_actuel.ville.etablissements:
+            if isinstance(carte, Violet) and carte.est_active(total, True):
+                carte.appliquer_effet(self, self.joueur_actuel)
 
     def revenus(self, total):
         """ cartes bleues (tous les joueurs) puis vertes (joueur actuel) : revenus de la banque."""
@@ -126,6 +132,7 @@ class Partie:
 
         total = sum(resultats)      # additionner les dés avec sum(...)
         self.paiements(total)       # Effets des cartes : d'abord les paiements, puis les revenus
+        self.paiements_violets(total)    # paiements : cartes violettes
         self.revenus(total)
         self.achat_cartes()         # l'achat
         if self.victoire() :        # Victoire : on vérifie AVANT de passer la main (victoire lit le joueur actuel)
