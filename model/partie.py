@@ -68,7 +68,10 @@ class Partie:
             self._joueur_actuel = (self._joueur_actuel + 1)%len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
 
     def jouer(self):
-        pass
+        """Fait jouer des tours jusqu'à ce qu'un joueur gagne. Renvoie le gagnant."""
+        while self.gagnant is None:
+            self.tour_joueur()
+        return self._gagnant
 
 
     #cartes rouges (paiement joueur actuel vers les autres)
