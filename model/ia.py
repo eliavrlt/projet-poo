@@ -1,5 +1,6 @@
 import random
 from joueur import Joueur
+from partie import Partie
 
 class IA(Joueur):
 #ici IA hérite automatiquement du constructeur __init__() de Joueur, on a rien a modifier
