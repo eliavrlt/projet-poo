@@ -1,3 +1,6 @@
+from partie import Partie
+from joueur import Joueur
+
 class Monument:
     def __init__(self, nom: str, cout: int)->None:
         self._nom = nom
@@ -18,7 +21,7 @@ class Monument:
 
     def construire(self)->None: #pour changer son etat
         self._construit = True
-        
+
 
 class Gare(Monument):
     def __init__(self):
