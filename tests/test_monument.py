@@ -35,8 +35,8 @@ traye=Joueur("Traye", 3, ville1)
 ville2=Ville()
 elia=Joueur("Elia", 3, ville2)
 ville3=Ville()
-
 ryma=Joueur("Ryma", 3, ville3)
+
 tour=Tour_radio()
 partie=Partie([elia, traye, ryma], 42)
 
