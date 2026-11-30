@@ -4,6 +4,7 @@ from model.etablissement import Etablissement, Rouge, Violet, Bleu, Vert
 from typing import TYPE_CHECKING
 from model.reserve import Reserve
 from model.ia import IA
+from model.affichage import Affichage
 
 if TYPE_CHECKING:
     from model.joueur import Joueur
@@ -18,6 +19,7 @@ class Partie:
         self._reserve=Reserve()
         self._indice_courant = 0
         self._gagnant=None
+        self._affichage = Affichage()
 
     @property
     def joueurs(self):
@@ -68,8 +70,9 @@ class Partie:
         
         total = sum(resultats)      # additionner les dés avec sum(...)
 
-        print("Résultats des dés :", resultats)
-        print("Total :", total)
+        print(self._affichage.texte_lancer(self.joueur_actuel, resultats))
+
+        print(self._affichage.dessin_des(resultats))
 
         self.paiement_rouges(total)
         self.revenu(total)
@@ -87,9 +90,12 @@ class Partie:
             self._gagnant = self.joueur_actuel
             return resultats, total
         
-        if not rejoue:             # "not" inverse : si ce n'est pas le cas
-          self.joueur_suivant()
-
+        if not rejoue:
+            self.joueur_suivant()
+        else:
+            print(self._affichage.texte_tour(
+                self.joueur_actuel, "rejoue"
+            ))
 
         return resultats, total
 
