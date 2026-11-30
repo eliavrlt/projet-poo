@@ -9,3 +9,4 @@ traye = Joueur("Traye", 3, Ville())
 partie = Partie([elia, ryma, traye], 42)
 
 partie.jouer()
+#partie.achat_cartes()

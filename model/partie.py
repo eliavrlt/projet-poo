@@ -87,9 +87,17 @@ class Partie:
 
         print("Argent disponible :", self.joueur_actuel.argent)
 
+        # Affichage des établissements du joueur avec leur quantité
         print("Vos établissements :")
-        for carte in self.joueur_actuel.ville.etablissements:
-            print(carte.nom)
+        noms = [] #garder chaque nom une seule fois
+        for carte in self.joueur_actuel.ville.etablissements: 
+            if carte.nom not in noms:
+                noms.append(carte.nom)  # On ajoute le nom seulement s'il n'est pas déjà dans la liste
+        # On compte le nombre de cartes pour chaque établissement
+        for nom in noms:
+            quantite = sum(1 for carte in self.joueur_actuel.ville.etablissements if carte.nom == nom)
+            print(f"{nom} x{quantite}")
+
 
         self.achat_cartes()
 
@@ -119,6 +127,8 @@ class Partie:
             print("--------------------------")
 
             self.tour_joueur()
+
+        print(f"\n {self._gagnant.nom} a gagné la partie !")
 
         return self._gagnant
 
@@ -163,7 +173,13 @@ class Partie:
     def achat_cartes(self):
         if not self.souhaite_acheter(): # on demande si le joueur veut acheter
             return False
+        self._reserve.afficher_cartes_disponibles()#On affiche les cartes disponibles de la reserve au moment de l'achat
         
+        print("\n--- Monuments à construire ---")
+        for monument in self.joueur_actuel.ville.monuments:
+            if not monument.construit:
+                print(f"{monument.nom} | Prix : {monument.cout} pièces")
+
         nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
 
         #cas1 :Etablissemnt
@@ -179,7 +195,8 @@ class Partie:
             if self.joueur_actuel.argent >= prix:
                 self.joueur_actuel.payer(prix)
                 carte = self._reserve.prendre_carte(nom)
-                self.joueur_actuel.ville.ajouter_carte(carte) 
+                self.joueur_actuel.ville.ajouter_carte(carte)
+                print(f"Achat réussi : {nom} !")
                 return True 
             
             print("Le joueur n'a pas assez d'argent")
@@ -198,6 +215,7 @@ class Partie:
                     if self.joueur_actuel.argent >= monument.cout:
                         self.joueur_actuel.payer(monument.cout)
                         monument.construire()
+                        print(f"Construction réussie : {monument.nom} !")
                         return True
 
                     print("Pas assez d'argent")

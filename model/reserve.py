@@ -88,3 +88,10 @@ class Reserve:
             return self._cartes[nom]["objet"] # retire un exemplaire du stock et retourne l'objet correspondant
                                                 # afin qu'il puisse être ajouté à la ville du joueur
         return None
+
+    def afficher_cartes_disponibles(self)->None:
+        print("\n--- Cartes disponibles dans la réserve ---")
+        for nom, infos in self._cartes.items():
+            if infos["quantite"] > 0:
+                carte = infos["objet"] #on recupere l'objet etablissement
+                print(f"{nom} | Prix : {carte.cout} pièces | Stock : {infos['quantite']}") #on recupere le prix et le quantite dispo
