@@ -29,14 +29,23 @@ class IA(Joueur):
     def achat_cartes(self, partie: "Partie") -> str | None: #ici partie represente l'objet Partie transmis a l'IA 
         cartes_disponibles = []     #pour qu'elle puisse acceder a la reserve commune et consulter
 
+        # On cherche les établissements que l'IA peut acheter
         for nom in partie._reserve._cartes:
             carte = partie._reserve._cartes[nom]["objet"]
 
             if partie._reserve.est_disponible(nom) and self.argent >= carte.cout:
                 cartes_disponibles.append(nom)
 
+        # On cherche les monuments que l'IA peut construire
+        for monument in self.ville.monuments:
+            if not monument.construit and self.argent >= monument.cout:
+                cartes_disponibles.append(monument.nom)
+
         if cartes_disponibles:
             return random.choice(cartes_disponibles + [None]) #selectionne un nom au hasard on ajoute a la liste None
         else:                                                 #cad choisir une carte a acheter ou decider de passer
 
             return None
+
+    def souhaite_relancer(self) -> bool:
+        return random.choice([True, False])

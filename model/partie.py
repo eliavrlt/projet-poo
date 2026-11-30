@@ -67,7 +67,10 @@ class Partie:
            
         for monument in self.joueur_actuel.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
             if isinstance(monument, Tour_radio):
-                resultats = monument.appliquer_effet(self, resultats)
+                if isinstance(joueur, IA):
+                    resultats = monument.appliquer_effet(self, resultats, joueur.souhaite_relancer()) #On appelle souhaite_relancer() de la classe IA
+                else:
+                    resultats = monument.appliquer_effet(self, resultats, self.souhaite_relancer())
 
         rejoue = False
 
@@ -88,7 +91,8 @@ class Partie:
         print("Argent disponible :", self.joueur_actuel.argent)
 
         # Affichage des établissements du joueur avec leur quantité
-        print("Vos établissements :")
+        print("\n--- Vos établissements ---")
+
         noms = [] #garder chaque nom une seule fois
         for carte in self.joueur_actuel.ville.etablissements: 
             if carte.nom not in noms:
@@ -162,25 +166,50 @@ class Partie:
                     if etablissement.est_active(resultat, mon_tour):
                         etablissement.appliquer_effet(joueur)
 
-    def souhaite_relancer(self):
-        reponse = input("Souhaitez-vous relancer et supprimer votre ancien jet ? (1 = Oui, 0 = Non) : ") 
+    def souhaite_relancer(self) -> bool:
+        reponse = input("Souhaitez-vous relancer et supprimer votre ancien jet ? (1 = Oui, 0 = Non) : ")
+
+        while reponse not in ["0", "1"]:
+            reponse = input("Réponse invalide. Tapez 1 pour Oui ou 0 pour Non : ")
+
         return reponse == "1"
 
     def souhaite_acheter(self) -> bool:
-        reponse = input("Souhaitez-vous acheter une carte ? (1 = Oui, 0 = Non) : ")
+        reponse = input("Souhaitez-vous acheter ou construire une carte ? (1 = Oui, 0 = Non) : ")
+
+        while reponse not in ["0", "1"]:
+            reponse = input("Réponse invalide. Tapez 1 pour Oui ou 0 pour Non : ")
+
         return reponse == "1"
-
-    def achat_cartes(self):
-        if not self.souhaite_acheter(): # on demande si le joueur veut acheter
-            return False
-        self._reserve.afficher_cartes_disponibles()#On affiche les cartes disponibles de la reserve au moment de l'achat
         
-        print("\n--- Monuments à construire ---")
-        for monument in self.joueur_actuel.ville.monuments:
-            if not monument.construit:
-                print(f"{monument.nom} | Prix : {monument.cout} pièces")
+    def achat_cartes(self):
 
-        nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
+        joueur = self.joueur_actuel
+
+        #cas 1 : IA
+        if isinstance(joueur, IA):
+            nom = joueur.achat_cartes(self)  # On appelle achat_cartes() de la classe IA
+
+            if nom is None:
+                print("L'IA passe son achat.")
+                return False
+
+            print(f"L'IA souhaite acheter : {nom}")
+
+        #cas 2:
+        else:
+            if not self.souhaite_acheter(): # on demande si le joueur veut acheter
+                return False
+            
+            print("\n--- Établissements disponibles ---")
+            self._reserve.afficher_cartes_disponibles()
+
+            print("\n--- Monuments à construire ---")
+            for monument in joueur.ville.monuments:
+                if not monument.construit:
+                    print(f"{monument.nom} | Prix : {monument.cout} pièces")
+
+            nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
 
         #cas1 :Etablissemnt
         if nom in self._reserve._cartes: # verifie si c'est un établissement
@@ -196,10 +225,10 @@ class Partie:
                 self.joueur_actuel.payer(prix)
                 carte = self._reserve.prendre_carte(nom)
                 self.joueur_actuel.ville.ajouter_carte(carte)
-                print(f"Achat réussi : {nom} !")
+                print(f"{joueur.nom} achète l'établissement : {nom} !")
                 return True 
             
-            print("Le joueur n'a pas assez d'argent")
+            print("Vous n'avez pas assez d'argent pour cet achat.")
             return False
 
         # Cas 2: monument
@@ -215,10 +244,10 @@ class Partie:
                     if self.joueur_actuel.argent >= monument.cout:
                         self.joueur_actuel.payer(monument.cout)
                         monument.construire()
-                        print(f"Construction réussie : {monument.nom} !")
+                        print(f"{joueur.nom} construit le monument : {monument.nom} !")
                         return True
 
-                    print("Pas assez d'argent")
+                    print("Vous n'avez pas assez d'argent pour construire ce monument.")
                     return False
 
             print("Ce monument n'existe pas.")

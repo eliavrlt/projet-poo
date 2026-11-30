@@ -60,8 +60,8 @@ class Tour_radio(Monument):
     def __init__(self):
         super().__init__("Tour radio", 22)
 
-    def appliquer_effet(self, partie:"Partie", resultats:int):
-        if self.construit and partie.souhaite_relancer():
+    def appliquer_effet(self, partie: "Partie", resultats: list[int], souhaite_relancer: bool)->list[int]:
+        if self.construit and souhaite_relancer:
             return partie.lancer_des(len(resultats))
         return resultats
 
