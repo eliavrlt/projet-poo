@@ -17,9 +17,40 @@ print(boulangerie.appliquer_effet(ryma))
 print(boulangerie.appliquer_effet(ryma))
 print(boulangerie.appliquer_effet(ryma))
 print(boulangerie.appliquer_effet(ryma))
+print(boulangerie.appliquer_effet(ryma))
+print(boulangerie.appliquer_effet(ryma))
+print(boulangerie.appliquer_effet(ryma))
+print(boulangerie.appliquer_effet(ryma))
 print(ryma._argent)
 partie.achat_cartes()
 
-for etablissement in ryma.ville.etablissements:
-    print(etablissement.nom)
+partie.echanger_carte(ryma, elia, champ_ble, boulangerie)
+
+print("Cartes de Ryma :")
+for carte in ryma.ville.etablissements:
+    print(carte.nom)
+
+print("Cartes d'Elia :")
+for carte in elia.ville.etablissements:
+    print(carte.nom)
+
+
+# On donne un Centre d'affaires à Elia
+elia.ville.ajouter_carte(centre_daff)
+
+# On donne un Café à Ryma
+ryma.ville.ajouter_carte(cafe)
+
+# Activation directe du Centre d'affaires
+centre_daff.appliquer_effet(partie, elia)
+
+# Vérification après l'échange
+for joueur in partie._joueurs:
+    print("\nCartes de", joueur.nom)
+
+    for carte in joueur.ville.etablissements:
+        print(carte.nom)
+
+
+
 

@@ -47,7 +47,7 @@ class Partie:
 
     def tour_joueur(self):     # relancer : simule le choix du joueur de relancer ses dés. Cette option n'a d'effet que si le joueur possède la Tour radio (règle du livret : "une fois par tour, vous pouvez choisir de relancer vos dés")
         """Déroule un tour complet du joueur courant."""
-    
+        
         nb_des = 1
 
         for monument in self.joueur_actuel.ville.monuments:
@@ -68,9 +68,19 @@ class Partie:
         
         total = sum(resultats)      # additionner les dés avec sum(...)
 
+        print("Résultats des dés :", resultats)
+        print("Total :", total)
+
         self.paiement_rouges(total)
         self.revenu(total)
         self.paiement_violets(total)
+
+        print("Argent disponible :", self.joueur_actuel.argent)
+
+        print("Vos établissements :")
+        for carte in self.joueur_actuel.ville.etablissements:
+            print(carte.nom)
+
         self.achat_cartes()
 
         if self.victoire() :        # Victoire : on vérifie AVANT de passer la main (victoire lit le joueur actuel)
@@ -85,12 +95,18 @@ class Partie:
 
     def joueur_suivant(self):
     #Passe la main au joueur suivant (sens horaire). Convention du projet : l'ordre de la liste self.joueurs est l'ordre des joueurs autour de la table, dans le sens horaire. Passer au joueur d'indice + 1 revient donc à passer au joueur suivant dans le sens horaire, comme l'impose la règle du jeu
-            self._indice_courant = (self._indice_courant + 1)%len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
+        self._indice_courant = (self._indice_courant + 1) % len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
 
     def jouer(self):
-        """Fait jouer des tours jusqu'à ce qu'un joueur gagne. Renvoie le gagnant."""
+        """Fait jouer des tours jusqu'à ce qu'un joueur gagne."""
+
         while self.gagnant is None:
+            print("\n--------------------------")
+            print("Tour de", self.joueur_actuel.nom)
+            print("--------------------------")
+
             self.tour_joueur()
+
         return self._gagnant
 
 
@@ -177,12 +193,30 @@ class Partie:
             print("Ce monument n'existe pas.")
             return False
 
-    def choisir_carte(self, joueur:"Joueur"):
-        pass
+    def choisir_carte(self, joueur: "Joueur"):
+        cartes = []
 
-    def choisir_joueur(self):
-        proprietaire = self.joueur_actuel
-        
+        for etablissement in joueur.ville.etablissements:
+            if not isinstance(etablissement, Violet):
+                cartes.append(etablissement)
+
+        if len(cartes) == 0:
+            print("Aucune carte échangeable.")
+            return None
+
+        print("Cartes de", joueur.nom)
+
+        for i in range(len(cartes)):
+            print(i + 1, cartes[i].nom)
+
+        choix = input("Choisissez une carte : ")
+
+        while not choix.isdigit() or int(choix) < 1 or int(choix) > len(cartes):
+            choix = input("Choix invalide. Réessayez : ")
+
+        return cartes[int(choix) - 1]
+
+    def choisir_joueur(self, proprietaire: "Joueur"):        
         #cas1: IA
         if isinstance(proprietaire, IA):
             return proprietaire.choisir_joueur(self) #on appelle choisir_joueur() de la classe IA retourne directement l'adversaire
