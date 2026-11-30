@@ -1,4 +1,8 @@
-from ville import Ville
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from model.ville import Ville
+    
 class Joueur:
     def __init__(self, nom:str, argent:int, ville:"Ville"):
         self._nom=nom

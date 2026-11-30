@@ -1,6 +1,10 @@
 import random
-from joueur import Joueur
-from partie import Partie
+from typing import TYPE_CHECKING
+from model.joueur import Joueur
+
+if TYPE_CHECKING:
+     from model.joueur import Joueur
+     from model.partie import Partie
 
 class IA(Joueur):
 #ici IA hérite automatiquement du constructeur __init__() de Joueur, on a rien a modifier
@@ -10,7 +14,7 @@ class IA(Joueur):
             else:
                 return 1
 
-    def choisir_joueur(self, partie: "Partie") -> "Joueur" | None: #choisir un adversaire au hasard
+    def choisir_joueur(self, partie: "Partie") -> Joueur | None: #choisir un adversaire au hasard
             adversaires = []
     
             for joueur in partie._joueurs:

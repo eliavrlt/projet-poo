@@ -1,9 +1,13 @@
 import random
-from joueur import Joueur
-from reserve import Reserve
-from ia import IA
-from monument import Monument, Tour_radio, Parc_attraction, Gare
-from etablissement import Etablissement, Rouge, Violet, Bleu, Vert
+from model.monument import Monument, Tour_radio, Parc_attraction, Gare
+from model.etablissement import Etablissement, Rouge, Violet, Bleu, Vert
+from typing import TYPE_CHECKING
+from model.reserve import Reserve
+from model.ia import IA
+
+if TYPE_CHECKING:
+    from model.joueur import Joueur
+
 
 class Partie:
     def __init__(self, joueurs:list["Joueur"], graine=None):

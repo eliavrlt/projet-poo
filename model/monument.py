@@ -1,5 +1,8 @@
-from partie import Partie
-from joueur import Joueur
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from model.partie import Partie
+    from model.joueur import Joueur
 
 class Monument:
     def __init__(self, nom: str, cout: int)->None:

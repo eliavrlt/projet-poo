@@ -1,6 +1,8 @@
-from monument import Monument
-from initialisation import champ_ble, boulangerie
-from etablissement import Etablissement
+from typing import TYPE_CHECKING
+from model.monument import Monument, Gare, Centre_commercial, Parc_attraction, Tour_radio
+from model.initialisation import champ_ble, boulangerie
+if TYPE_CHECKING:
+    from model.etablissement import Etablissement
 
 class Ville:
     def __init__(self):

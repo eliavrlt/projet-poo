@@ -1,5 +1,8 @@
-from joueur import Joueur
-from partie import Partie
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from model.joueur import Joueur
+    from model.partie import Partie
 
 # les differentes cartes
 class Etablissement:

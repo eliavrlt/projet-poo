@@ -1,6 +1,6 @@
-from monument import Monument, Stade, Chaine, Centre_daff
-from etablissement import Etablissement
-from initialisation import champ_ble, ferme, foret, verger, mine, boulangerie,superette, marche, cafe, fabrique, fromagerie
+from model.monument import Monument
+from model.etablissement import Etablissement, Stade, Chaine, Centre_daff
+from model.initialisation import champ_ble, ferme, foret, verger, mine, boulangerie,superette, marche, cafe, fabrique, fromagerie, resto
 
 class Reserve:
     def __init__(self):
