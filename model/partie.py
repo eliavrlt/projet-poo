@@ -66,7 +66,7 @@ class Partie:
         resultats = self.lancer_des(nb_des)
            
         for monument in self.joueur_actuel.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
-            if isinstance(monument, Tour_radio):
+            if isinstance(monument, Tour_radio) and monument.construit:
                 if isinstance(joueur, IA):
                     resultats = monument.appliquer_effet(self, resultats, joueur.souhaite_relancer()) #On appelle souhaite_relancer() de la classe IA
                 else:
