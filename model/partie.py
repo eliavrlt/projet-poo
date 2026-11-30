@@ -49,12 +49,19 @@ class Partie:
 
     def tour_joueur(self):     # relancer : simule le choix du joueur de relancer ses dés. Cette option n'a d'effet que si le joueur possède la Tour radio (règle du livret : "une fois par tour, vous pouvez choisir de relancer vos dés")
         """Déroule un tour complet du joueur courant."""
-        
-        nb_des = 1
+        joueur = self.joueur_actuel
 
-        for monument in self.joueur_actuel.ville.monuments:
-            if isinstance(monument, Gare):
-                nb_des = monument.appliquer_effet()
+        #cas 1 : IA
+        if isinstance(joueur, IA):
+            nb_des = joueur.lancer_de() #appelle lancer_de() de la classe IA
+
+        #cas 2 : humain 
+        else:
+            nb_des = 1
+
+            for monument in self.joueur_actuel.ville.monuments:
+                if isinstance(monument, Gare):
+                    nb_des = monument.appliquer_effet()
 
         resultats = self.lancer_des(nb_des)
            
