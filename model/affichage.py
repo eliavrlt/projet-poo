@@ -1,3 +1,20 @@
+# TODO POUR ELIA : ajouter dans la classe Reserve une méthode cartes_restantes().
+#
+#   def cartes_restantes(self):
+#       """Renvoie la liste des cartes avec leur stock : [(nom, coût, quantité), ...]."""
+#       liste = []
+#       for nom in self._cartes:
+#           carte = self._cartes[nom]["objet"]
+#           quantite = self._cartes[nom]["quantite"]
+#           liste.append((nom, carte.cout, quantite))
+#       return liste
+#
+# POURQUOI : l'Affichage (texte_reserve) doit lister les cartes encore disponibles
+# (nom, coût, nombre d'exemplaires restants). Les cartes sont rangées dans l'attribut
+# caché _cartes (le "_" signifie "interne à la classe") : l'Affichage ne doit pas
+# aller le lire directement. Une méthode publique donne un accès propre et ne casse
+# rien si la structure interne de la Reserve change un jour.
+
 
 # Les dés en ASCII
 # Les 3 lignes du milieu de chaque face (Chaque face est un tuple de 3 chaînes : rangée du haut, du milieu et du bas. Chaque chaîne fait exactement 7 caractères, espaces compris).
@@ -14,11 +31,17 @@ class Affichage:
     
     def ligne_joueur(self, joueur, est_courant): #Renvoie une ligne de texte décrivant un joueur. est_courant : True si c'est le tour de ce joueur (il est alors marqué d'un ">"). Exemple : "> Traye | 3 pièces | Monuments : Gare"
         marque = ">" if est_courant else " "
-        if len(joueur.monuments) == 0:
+        
+        noms = []
+        for monument in joueur.ville.monuments:
+            if monument.construit :
+                noms.append(monument.nom)
+            
+        if len(noms) == 0:
             monuments = "aucun"
         else:
-            monuments = ", " .join(sorted(joueur.monuments)) #  sorted : ordre alphabétique, pour que l'affichage soit toujours le même (un set n'a pas d'ordre, ce qui ferait échouer les tests)
-        return f"{marque} {joueur.nom} | {joueur.pieces} pièces | Monuments : {monuments}"
+            monuments = ", " .join(sorted(noms)) #  sorted : ordre alphabétique, pour que l'affichage soit toujours le même (un set n'a pas d'ordre, ce qui ferait échouer les tests)
+        return f"{marque} {joueur.nom} | {joueur.argent} pièces | Monuments : {monuments}"
     
     def etat_joueurs(self, joueurs, indice_courant): # Renvoie le texte décrivant tous les joueurs, un par ligne. indice_courant : position, dans la liste, du joueur dont c'est le tour.
         lignes = []
@@ -31,8 +54,25 @@ class Affichage:
         mot = "dé" if len(resultats) == 1 else "dés"   # len(resultats) donne le nombre de dés, ce qui permet de choisir le singulier ou le pluriel
         return f"{joueur.nom} lance {len(resultats)} {mot} : {resultats} (total : {sum(resultats)})"
 
+    def ligne_etablissements(self, joueur):
+        # renvoie une ligne listant les établissements d'un joueur, avec leur nombre.
+        compte = {}
+        for carte in joueur.ville.etablissements: 
+            if carte.nom in compte:
+                compte[carte.nom] += 1 
+            else:
+                compte[carte.nom] = 1
+        morceaux = []
+        for nom in sorted(compte):
+            morceaux.append(f"{nom} x{compte[nom]}")
+        return "Établissements : " + ", ".join(morceaux)
 
-
+    def texte_reserve(self, reserve):
+        # Renvoie le texte de la réserve : une ligne par carte (nom, coût, exemplaires restants)
+        lignes = []
+        for nom, cout, quantite in reserve.cartes_restantes():
+            lignes.append(f"{nom} (coût {cout}) : {quantite} restants")
+        return "\n".join(lignes)
 
     def texte_tour(self, joueur, action, montant=None, carte=None, destinataire=None) : #  action : "debut", "gain", "achat", "paiement", "rejoue" ou "victoire". Lève une ValueError si l'action est inconnue.
         if action == "debut":
