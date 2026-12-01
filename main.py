@@ -15,6 +15,7 @@ def creer_joueurs():
     joueurs = []
     for i in range(nb):
         nom = input(f"Nom du joueur {i + 1} : ")
+        est_ia = input("Ce joueur est-il une IA ? (1 = Oui, 0 = Non) : ") == "1"
         if est_ia:
             joueurs.append(IA(nom, 3, Ville()))         # l'IA hérite du constructeur de Joueur
         else:
