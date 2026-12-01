@@ -47,13 +47,17 @@ class Partie:
             resultats.append(de)
         return resultats 
 
+    def choix_aleatoire(self, elements):
+        """Choisit un élément au hasard avec le générateur de la partie."""
+        return self._rng.choice(elements)
+
     def tour_joueur(self):     # relancer : simule le choix du joueur de relancer ses dés. Cette option n'a d'effet que si le joueur possède la Tour radio (règle du livret : "une fois par tour, vous pouvez choisir de relancer vos dés")
         """Déroule un tour complet du joueur courant."""
         joueur = self.joueur_actuel
 
         #cas 1 : IA
         if isinstance(joueur, IA):
-            nb_des = joueur.lancer_de() #appelle lancer_de() de la classe IA
+            nb_des = joueur.lancer_de(self) #appelle lancer_de() de la classe IA
 
         #cas 2 : humain 
         else:
@@ -68,7 +72,7 @@ class Partie:
         for monument in self.joueur_actuel.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
             if isinstance(monument, Tour_radio) and monument.construit:
                 if isinstance(joueur, IA):
-                    resultats = monument.appliquer_effet(self, resultats, joueur.souhaite_relancer()) #On appelle souhaite_relancer() de la classe IA
+                    resultats = monument.appliquer_effet(self, resultats, joueur.souhaite_relancer(self)) #On appelle souhaite_relancer() de la classe IA
                 else:
                     resultats = monument.appliquer_effet(self, resultats, self.souhaite_relancer())
 
@@ -253,7 +257,13 @@ class Partie:
             print("Ce monument n'existe pas.")
             return False
 
-    def choisir_carte(self, joueur: "Joueur"):
+    def choisir_carte(self, joueur: "Joueur", decideur: "Joueur"):
+        """
+        Permet au décideur de choisir un établissement échangeable
+        dans la ville du joueur indiqué.
+        L'IA choisit automatiquement, tandis que le joueur humain
+        effectue son choix au clavier.
+        """
         cartes = []
 
         for etablissement in joueur.ville.etablissements:
@@ -263,8 +273,11 @@ class Partie:
         if len(cartes) == 0:
             print("Aucune carte échangeable.")
             return None
+        
+        if isinstance(decideur, IA):
+            return decideur.choisir_carte(self, joueur)
 
-        print("Cartes de", joueur.nom)
+        print(f"\nChoisissez un établissement dans la ville de {joueur.nom} :")
 
         for i in range(len(cartes)):
             print(i + 1, cartes[i].nom)
@@ -306,6 +319,7 @@ class Partie:
         joueur2.ville.ajouter_carte(carte1)
 
     def cartes_achetables(self):
+        pass
         
 
     def victoire(self) -> bool:

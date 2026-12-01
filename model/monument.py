@@ -64,5 +64,3 @@ class Tour_radio(Monument):
         if self.construit and souhaite_relancer:
             return partie.lancer_des(len(resultats))
         return resultats
-
-    

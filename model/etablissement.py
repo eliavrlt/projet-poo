@@ -23,16 +23,12 @@ class Etablissement:
         return self._cout
 
     @property
-    def nom(self)->int:
-        return self._nom
-
-    @property
-    def type(self)->int:
-        return self._type
-
-    @property
     def nom(self)->str:
         return self._nom
+
+    @property
+    def type(self)->str:
+        return self._type
   
 
 class Violet(Etablissement):
@@ -96,9 +92,14 @@ class Centre_daff(Violet):
         super().__init__((6,), "Centre d'affaires", "échanger un établissement", 8)
         
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        """
+        Permet au propriétaire du Centre d'affaires d'échanger
+        un de ses établissements contre celui d'un adversaire.
+        """
         adversaire = partie.choisir_joueur(proprietaire)
-        carte1=partie.choisir_carte(proprietaire)
-        carte2=partie.choisir_carte(adversaire)
+        carte1 = partie.choisir_carte(proprietaire, proprietaire) #sélectionne une carte dans la ville du propriétaire
+        carte2 = partie.choisir_carte(adversaire, proprietaire) #sélectionne une carte dans la ville de l'adversaire
+
         if carte1 is not None and carte2 is not None: #on verifie que les cartes ont bien été selctionnées (au cas ou un joueur n'a que des cartes violettes)
             partie.echanger_carte(proprietaire, adversaire, carte1, carte2)
 
@@ -110,4 +111,3 @@ class Chaine(Violet):
         adversaire = partie.choisir_joueur(proprietaire)
         montant = adversaire.payer(self._effet)
         proprietaire.recevoir_argent(montant)
-
