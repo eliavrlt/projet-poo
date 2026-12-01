@@ -4,6 +4,7 @@ Lancement : python main.py """
 
 from model.partie import Partie
 from model.joueur import Joueur
+from model.ia import IA
 from model.ville import Ville                      
 from model.affichage import Affichage
 
@@ -14,7 +15,10 @@ def creer_joueurs():
     joueurs = []
     for i in range(nb):
         nom = input(f"Nom du joueur {i + 1} : ")
-        joueurs.append(Joueur(nom, 3, Ville()))     # 3 pièces au départ, une Ville pour chacun
+        if est_ia:
+            joueurs.append(IA(nom, 3, Ville()))         # l'IA hérite du constructeur de Joueur
+        else:
+            joueurs.append(Joueur(nom, 3, Ville()))     # 3 pièces au départ, une Ville pour chacun
     return joueurs
 
 partie = Partie(creer_joueurs())
