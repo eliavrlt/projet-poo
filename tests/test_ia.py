@@ -2,10 +2,122 @@ from model.joueur import Joueur
 from model.ia import IA
 from model.ville import Ville
 from model.partie import Partie
+from model.etablissement import Centre_daff, Violet
 
-joueur1 = Joueur("Ryma", 3, Ville())
-joueur2 = IA("IA", 3, Ville())
+joueur1 = IA("IA 1", 3, Ville())
+joueur2 = IA("IA 2", 3, Ville())
 
-partie = Partie([joueur1, joueur2])
+partie1 = Partie([joueur1, joueur2]) # IA vs IA
 
-partie.jouer()
+
+# Test 1: lancer_de()
+
+# Cas 1 : sans Gare
+print("\nTest lancer_de sans Gare :")
+print("Nombre de dés choisi :", joueur1.lancer_de(partie1))
+
+# Cas 2 : avec Gare
+joueur1.ville.monuments[0].construire()
+
+print("\nTest lancer_de avec Gare :")
+print("Nombre de dés choisi :", joueur1.lancer_de(partie1))
+# Test 1 réussi
+
+
+# Test 2 : choisir_joueur()
+
+# On vérifie si l'IA ne se choisit pas elle-même 
+print("\nTest choisir_joueur :")
+
+adversaire = joueur1.choisir_joueur(partie1)
+
+print("IA 1 a choisi :", adversaire.nom)
+# Test 2 réussi
+
+
+# Test 3 : choisir_carte()
+
+# L'IA choisit un établissement qui n'est pas violet,
+# Elle renvoie None si elle ne possède aucun établissement échangeable
+print("\nTest choisir_carte :")
+
+carte = joueur1.choisir_carte(partie1, joueur1)
+
+if carte is not None:
+    print("Carte choisie par IA 1 :", carte.nom)
+else:
+    print("Aucune carte échangeable.")
+# Test 3 réussi
+
+
+# Test 4 : achat_cartes()
+
+print("\nTest achat_cartes :")
+
+achat = joueur1.achat_cartes(partie1)
+
+print("Achat choisi par IA 1 :", achat)
+# Test 4 réussi
+
+
+# Test 5 : souhaite_relancer()
+
+# Renvoie True ou False
+print("\nTest souhaite_relancer :")
+
+choix = joueur1.souhaite_relancer(partie1)
+
+print("IA 1 souhaite relancer :", choix)
+# Test 5 réussi
+
+
+# Test 6 : choisir_carte() sans carte échangeable
+
+print("\nTest choisir_carte sans carte échangeable :")
+
+# On vide les établissements de IA 1
+joueur1.ville.etablissements.clear()
+
+# On ajoute uniquement des établissements violets
+for nom, infos in partie1._reserve._cartes.items():
+    carte = infos["objet"]
+    if isinstance(carte, Violet):
+        joueur1.ville.etablissements.append(carte)
+
+carte = joueur1.choisir_carte(partie1, joueur1)
+
+print("Carte choisie :", carte)
+# Test 6 réussi
+
+
+# Test 7 : achat_cartes() sans assez d'argent
+
+print("\nTest achat_cartes sans assez d'argent :")
+
+ia= IA("IA", 0, Ville())
+
+achat = ia.achat_cartes(partie1)
+
+print("Achat choisi :", achat)
+# Test 7 réussi
+
+
+# Test 8 : effet du Centre d'affaires
+
+# On ajoute des établissements aux deux IA
+carte1 = partie1._reserve._cartes["Champ de blé"]["objet"]
+carte2 = partie1._reserve._cartes["Ferme"]["objet"]
+
+joueur1.ville.etablissements.append(carte1)
+joueur2.ville.etablissements.append(carte2)
+
+# On crée le Centre d'affaires
+centre = Centre_daff()
+
+# On déclenche son effet
+centre.appliquer_effet(partie1, joueur1)
+
+# On affiche les établissements après l'échange
+print("Établissements de IA 1 :", [c.nom for c in joueur1.ville.etablissements])
+print("Établissements de IA 2 :", [c.nom for c in joueur2.ville.etablissements])
+# Test 8  réussi
