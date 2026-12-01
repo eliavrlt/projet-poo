@@ -2,10 +2,10 @@
 Utilise Partie (le moteur) et Affichage (le texte).
 Lancement : python main.py """
 
-from partie import Partie
-from joueur import Joueur
-from ville import Ville                      
-from affichage import Affichage
+from model.partie import Partie
+from model.joueur import Joueur
+from model.ville import Ville                      
+from model.affichage import Affichage
 
 
 def creer_joueurs():
@@ -25,7 +25,7 @@ while partie.gagnant is None:
     joueur = partie.joueur_actuel                   # on note QUI joue avant que la main change
     print(affichage.texte_tour(joueur, "debut"))
     resultats, total = partie.tour_joueur()
-    print(affichage.texte_lancer(joueur, resultats))
-    print(affichage.dessin_des(resultats))
+#   print(affichage.texte_lancer(joueur, resultats)) # desactiver : car déjà ecrit directement dans Partie, sinon ça créerait un doublon de phrase
+#   print(affichage.dessin_des(resultats))           # desactiver : car déjà ecrit directement dans Partie, sinon ça créerait un doublon de phrase
 
 print(affichage.texte_tour(partie.gagnant, "victoire"))        
