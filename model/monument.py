@@ -43,9 +43,11 @@ class Centre_commercial(Monument):
     def __init__(self):
         super().__init__("Centre commercial", 10)
 
-    def appliquer_effet(self, partie:"Partie", proprietaire:"Joueur"):
-            pass
-
+    def appliquer_effet(self, proprietaire:"Joueur"):
+            if proprietaire.ville.a_monument("Centre commercial"):
+                if self._nom in ("Boulangerie", "Superette"):
+                    self.effet+=1
+            proprietaire.recevoir_argent(self._effet)
 
 class Parc_attraction(Monument):
     def __init__(self):

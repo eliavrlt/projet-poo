@@ -1,4 +1,4 @@
-from model.etablissement import (Bleu, Vert, Rouge, Stade, Centre_daff, Chaine, Fromagerie, Fabrique, Marche)
+from model.etablissement import (Bleu, Vert, Rouge, Stade, Centre_daff, Chaine, Vert_Special)
 
 #cartes bleues
 champ_ble = Bleu((1,), "Champ de blé",1, 1)
@@ -9,9 +9,9 @@ mine = Bleu((9,), "Mine",5, 6)
 #cartes vertes
 boulangerie = Vert((2, 3), "Boulangerie",1, 1)
 superette = Vert((4,), "Superette",3, 2)
-fromagerie = Fromagerie()
-fabrique = Fabrique()
-marche = Marche()
+fromagerie = Vert_Special((7,), "Fromagerie", 3, 5, ["Ferme"])
+fabrique = Vert_Special((8,), "Fabrique de meubles", 3, 3, ["Mine", "Forêt"])
+marche = Vert_Special((11,12), "Marché de fruits et légumes", 2, 2, ["Verger", "Champ de blé"])
 #cartes rouges
 cafe = Rouge((3,), "Café",1, 2)
 resto = Rouge((9,10), "Restaurant",2, 3)

@@ -112,23 +112,16 @@ class Chaine(Violet):
         montant = adversaire.payer(self._effet)
         proprietaire.recevoir_argent(montant)
 
-class Fabrique(Vert):
-    def __init__(self):
-        super().__init__((8,0),"Fabrique de meubles", 3, 3)
-
-    def appliquer_effet(self):
-        pass
-
-class Fromagerie(Vert):
-    def __init__(self):
-        super().__init__((7,0), "Fromagerie", 3,5)
+class Vert_Special(Vert):
+    """ classe spéciale pour les cartes vertes n'ayant pas qu'un seul revenu"""
+    def __init__(self, nb:tuple[int,...], nom:str, effet:int, cout:int, cartes_concernees:list[str]):
+        super().__init__(nb, nom, effet, cout)
+        self._cartes_concernees = cartes_concernees
 
     def appliquer_effet(self, proprietaire:"Joueur"):
-        pass
+        gain=0
+        for etablissement in proprietaire.ville.etablissements:
+            if etablissement.nom in self._cartes_concernees:
+                gain+=self._effet
+        proprietaire.recevoir_argent(gain)
 
-class Marche(Vert):
-    def __init__(self):
-        super().__init__((11,12), "Marché de fruits et légumes", 2, 2)
-
-    def appliquer_effet(self, proprietaire:"Joueur"):
-        pass
