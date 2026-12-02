@@ -111,3 +111,24 @@ class Chaine(Violet):
         adversaire = partie.choisir_joueur(proprietaire)
         montant = adversaire.payer(self._effet)
         proprietaire.recevoir_argent(montant)
+
+class Fabrique(Vert):
+    def __init__(self):
+        super().__init__((8,0),"Fabrique de meubles", 3, 3)
+
+    def appliquer_effet(self):
+        pass
+
+class Fromagerie(Vert):
+    def __init__(self):
+        super().__init__((7,0), "Fromagerie", 3,5)
+
+    def appliquer_effet(self, proprietaire:"Joueur"):
+        pass
+
+class Marche(Vert):
+    def __init__(self):
+        super().__init__((11,12), "Marché de fruits et légumes", 2, 2)
+
+    def appliquer_effet(self, proprietaire:"Joueur"):
+        pass
