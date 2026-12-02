@@ -104,6 +104,16 @@ class Partie:
             print(f"{nom} x{quantite}")
 
 
+        # contenu réserve
+        print("\n--- Établissements disponibles ---")
+        self._reserve.afficher_cartes_disponibles()
+
+        print("\n--- Monuments à construire ---")
+        for monument in joueur.ville.monuments:
+            if not monument.construit:
+                print(f"{monument.nom} | Prix : {monument.cout} pièces")
+        cartes = self.cartes_achetables()
+
         self.achat_cartes()
 
         if self.victoire() :        # Victoire : on vérifie AVANT de passer la main (victoire lit le joueur actuel)
@@ -207,13 +217,16 @@ class Partie:
             if not self.souhaite_acheter(): # on demande si le joueur veut acheter
                 return False
             
-            print("\n--- Établissements disponibles ---")
-            self._reserve.afficher_cartes_disponibles()
+            cartes = self.cartes_achetables()
 
-            print("\n--- Monuments à construire ---")
-            for monument in joueur.ville.monuments:
-                if not monument.construit:
-                    print(f"{monument.nom} | Prix : {monument.cout} pièces")
+            if len(cartes) == 0:
+                print("Vous ne pouvez acheter aucune carte.")
+                return False
+
+            print("\n--- Cartes que vous pouvez acheter ---")
+
+            for carte in cartes:
+                print(f"{carte.nom} | Prix : {carte.cout} pièces")
 
             nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
 
