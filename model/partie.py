@@ -319,10 +319,6 @@ class Partie:
         joueur2.ville.ajouter_carte(carte1)
 
     def cartes_achetables(self):
-<<<<<<< HEAD
-        pass
-        
-=======
         cartes = []
         joueur = self.joueur_actuel
 
@@ -340,7 +336,6 @@ class Partie:
                 cartes.append(nom)
 
         return cartes
->>>>>>> 9f29c60 (ajout cartes_achetables+ajout classes cartes vertes spéciales à compléter)
 
     def victoire(self) -> bool:
         """Renvoie True si le joueur actuel a construit ses 4 monuments."""
