@@ -45,7 +45,7 @@ class Centre_commercial(Monument):
 
     def appliquer_effet(self, proprietaire:"Joueur"):
             if proprietaire.ville.a_monument("Centre commercial"):
-                if self._nom in ("Boulangerie", "Superette", "Restaurant"):
+                if self._nom in ("Boulangerie", "Superette", "Restaurant", "Café"):
                     self.effet+=1
             proprietaire.recevoir_argent(self._effet)
 
