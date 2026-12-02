@@ -67,12 +67,12 @@ class Affichage:
             morceaux.append(f"{nom} x{compte[nom]}")
         return "Établissements : " + ", ".join(morceaux)
 
-    def texte_reserve(self, reserve):
+""" def texte_reserve(self, reserve):
         # Renvoie le texte de la réserve : une ligne par carte (nom, coût, exemplaires restants)
         lignes = []
         for nom, cout, quantite in reserve.cartes_restantes():
             lignes.append(f"{nom} (coût {cout}) : {quantite} restants")
-        return "\n".join(lignes)
+        return "\n".join(lignes) """ # non utilisée : Reserve.afficher_cartes_disponibles affiche déjà la réserve
 
     def texte_tour(self, joueur, action, montant=None, carte=None, destinataire=None) : #  action : "debut", "gain", "achat", "paiement", "rejoue" ou "victoire". Lève une ValueError si l'action est inconnue.
         if action == "debut":
