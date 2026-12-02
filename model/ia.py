@@ -85,3 +85,10 @@ class IA(Joueur):
             return partie.choix_aleatoire(cartes)
         else:
             return None
+
+    def souhaite_echanger(self,partie:"Partie")->bool:
+        """
+        Détermine aléatoirement si l'IA souhaite échanger une carte.
+        Retourne True pour échanger et False pour rien échanger.
+        """
+        return partie.choix_aleatoire([True, False]) 

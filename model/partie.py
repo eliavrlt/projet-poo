@@ -47,9 +47,9 @@ class Partie:
             resultats.append(de)
         return resultats 
 
-    def choix_aleatoire(self, elements):
+    def choix_aleatoire(self, choix_possibles:list)->object:# car la fonction peut renvoyer différents types d'objets selon ce qu'on lui donne.
         """Choisit un élément au hasard avec le générateur de la partie."""
-        return self._rng.choice(elements)
+        return self._rng.choice(choix_possibles)
 
     def tour_joueur(self):     # relancer : simule le choix du joueur de relancer ses dés. Cette option n'a d'effet que si le joueur possède la Tour radio (règle du livret : "une fois par tour, vous pouvez choisir de relancer vos dés")
         """Déroule un tour complet du joueur courant."""
@@ -63,18 +63,15 @@ class Partie:
         else:
             nb_des = 1
 
-            for monument in self.joueur_actuel.ville.monuments:
+            for monument in joueur.ville.monuments:
                 if isinstance(monument, Gare):
                     nb_des = monument.appliquer_effet()
 
         resultats = self.lancer_des(nb_des)
            
-        for monument in self.joueur_actuel.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
+        for monument in joueur.ville.monuments: #plutot que de definir l'effet de tour radio ici j'ai def dans sa classe (+logique)
             if isinstance(monument, Tour_radio) and monument.construit:
-                if isinstance(joueur, IA):
-                    resultats = monument.appliquer_effet(self, resultats, joueur.souhaite_relancer(self)) #On appelle souhaite_relancer() de la classe IA
-                else:
-                    resultats = monument.appliquer_effet(self, resultats, self.souhaite_relancer())
+                resultats = monument.appliquer_effet(self, resultats, self.souhaite_relancer())
 
         rejoue = False
 
@@ -171,6 +168,11 @@ class Partie:
                         etablissement.appliquer_effet(joueur)
 
     def souhaite_relancer(self) -> bool:
+        joueur = self.joueur_actuel
+
+        if isinstance(joueur, IA):
+            return joueur.souhaite_relancer(self)
+        
         reponse = input("Souhaitez-vous relancer et supprimer votre ancien jet ? (1 = Oui, 0 = Non) : ")
 
         while reponse not in ["0", "1"]:
@@ -256,6 +258,17 @@ class Partie:
 
             print("Ce monument n'existe pas.")
             return False
+
+    def souhaite_echanger(self,proprietaire:"Joueur")->bool:
+        if isinstance(proprietaire, IA):
+            return proprietaire.souhaite_echanger(self)
+        
+        reponse = input("Souhaitez-vous échanger une carte ? (1 = Oui, 0 = Non) : ")
+        
+        while reponse not in ["0", "1"]:
+            reponse = input("Réponse invalide. Tapez 1 pour Oui ou 0 pour Non : ")
+        
+        return reponse == "1"
 
     def choisir_carte(self, joueur: "Joueur", decideur: "Joueur"):
         """

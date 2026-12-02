@@ -96,6 +96,9 @@ class Centre_daff(Violet):
         Permet au propriétaire du Centre d'affaires d'échanger
         un de ses établissements contre celui d'un adversaire.
         """
+        if not partie.souhaite_echanger(proprietaire):
+            return 
+        
         adversaire = partie.choisir_joueur(proprietaire)
         carte1 = partie.choisir_carte(proprietaire, proprietaire) #sélectionne une carte dans la ville du propriétaire
         carte2 = partie.choisir_carte(adversaire, proprietaire) #sélectionne une carte dans la ville de l'adversaire
