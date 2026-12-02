@@ -1,21 +1,3 @@
-# TODO POUR ELIA : ajouter dans la classe Reserve une méthode cartes_restantes().
-#
-#   def cartes_restantes(self):
-#       """Renvoie la liste des cartes avec leur stock : [(nom, coût, quantité), ...]."""
-#       liste = []
-#       for nom in self._cartes:
-#           carte = self._cartes[nom]["objet"]
-#           quantite = self._cartes[nom]["quantite"]
-#           liste.append((nom, carte.cout, quantite))
-#       return liste
-#
-# POURQUOI : l'Affichage (texte_reserve) doit lister les cartes encore disponibles
-# (nom, coût, nombre d'exemplaires restants). Les cartes sont rangées dans l'attribut
-# caché _cartes (le "_" signifie "interne à la classe") : l'Affichage ne doit pas
-# aller le lire directement. Une méthode publique donne un accès propre et ne casse
-# rien si la structure interne de la Reserve change un jour.
-
-
 # Les dés en ASCII
 # Les 3 lignes du milieu de chaque face (Chaque face est un tuple de 3 chaînes : rangée du haut, du milieu et du bas. Chaque chaîne fait exactement 7 caractères, espaces compris).
 FACES_DES = {
@@ -66,13 +48,6 @@ class Affichage:
         for nom in sorted(compte):
             morceaux.append(f"{nom} x{compte[nom]}")
         return "Établissements : " + ", ".join(morceaux)
-
-""" def texte_reserve(self, reserve):
-        # Renvoie le texte de la réserve : une ligne par carte (nom, coût, exemplaires restants)
-        lignes = []
-        for nom, cout, quantite in reserve.cartes_restantes():
-            lignes.append(f"{nom} (coût {cout}) : {quantite} restants")
-        return "\n".join(lignes) """ # non utilisée : Reserve.afficher_cartes_disponibles affiche déjà la réserve
 
     def texte_tour(self, joueur, action, montant=None, carte=None, destinataire=None) : #  action : "debut", "gain", "achat", "paiement", "rejoue" ou "victoire". Lève une ValueError si l'action est inconnue.
         if action == "debut":
