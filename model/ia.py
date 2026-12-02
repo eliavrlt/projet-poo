@@ -9,7 +9,6 @@ if TYPE_CHECKING:
 # Ses choix aléatoires utilisent le générateur de Partie pour être reproductibles
 # lorsqu'une même graine et les mêmes conditions de jeu sont utilisées.
 
-
 class IA(Joueur):
 
     def lancer_de(self,partie:"Partie") -> int: #On ajoute partie pour accéder au générateur aléatoire de la partie
