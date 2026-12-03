@@ -104,3 +104,26 @@ class Affichage:
                 morceaux.append(texte.ljust(largeur))
             lignes.append(" | ".join(morceaux))
         return "\n".join(lignes)
+
+        def bloc_ville(self, joueur):
+        """Renvoie la ville d'un joueur sous forme de liste de lignes."""
+        lignes = [f"Ville de {joueur.nom}"]
+
+        # Compter les établissements : {"Champ de blé": 3, "Boulangerie": 1}
+        compteur = {}
+        for carte in joueur.ville.etablissements:
+            compteur[carte.nom] = compteur.get(carte.nom, 0) + 1
+
+        for nom, quantite in compteur.items():
+            lignes.append(f"{nom} x{quantite}")
+
+        # Monuments construits
+        for monument in joueur.ville.monuments:
+            if monument.construit:
+                lignes.append(monument.nom)
+
+        return lignes
+
+    def texte_villes(self, joueurs):
+        """Les villes de plusieurs joueurs, côte à côte."""
+        return self.colonnes([self.bloc_ville(j) for j in joueurs])
