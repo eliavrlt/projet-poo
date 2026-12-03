@@ -89,7 +89,7 @@ class Affichage:
             lignes.append("  ".join(morceaux))   # deux espaces entre les dés
         return "\n".join(lignes)
 
-     def colonnes(self, blocs):
+    def colonnes(self, blocs):
         """Colle plusieurs blocs de texte côte à côte.
         blocs : une liste de blocs ; chaque bloc est une liste de lignes (des textes).
         """
