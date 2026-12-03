@@ -114,20 +114,13 @@ class Partie:
                 print(f"{monument.nom} | Prix : {monument.cout} pièces")
         cartes = self.cartes_achetables()
 
-        # Affichage : Photo de la ville AVANT l'achat
-        avant = self._affichage.bloc_ville(joueur)
-
         achete = self.achat_cartes()
 
-        # Affichage : Si un achat a eu lieu : photo APRÈS, et on met les deux côte à côte
+        # Après un achat : on montre seulement la ville du joueur
         if achete:
-            apres = self._affichage.bloc_ville(joueur)
-            avant[0] += "  (avant)"
-            apres[0] += "  (après)"
             print()
-            print(self._affichage.colonnes([avant, apres]))
+            print("\n".join(self._affichage.bloc_ville(joueur)))
             print()
-
         if self.victoire() :        # Victoire : on vérifie AVANT de passer la main (victoire lit le joueur actuel)
             self._gagnant = self.joueur_actuel
             return resultats, total
@@ -369,13 +362,16 @@ class Partie:
         apres1 = self._affichage.bloc_ville(joueur1)
         apres2 = self._affichage.bloc_ville(joueur2)
 
-        print(f"\n{joueur1.nom} donne {carte1.nom} et reçoit {carte2.nom} de {joueur2.nom}")
-        print("\n--- AVANT l'échange ---")
-        print(self._affichage.colonnes([avant1, avant2]))
-        print("\n--- APRÈS l'échange ---")
-        print(self._affichage.colonnes([apres1, apres2]))
-        print()
+        # On étiquette les titres pour distinguer les 4 colonnes
+        avant1[0] += " (avant)"
+        avant2[0] += " (avant)"
+        apres1[0] += " (après)"
+        apres2[0] += " (après)"
 
+        print(f"\n{joueur1.nom} donne {carte1.nom} et reçoit {carte2.nom} de {joueur2.nom}")
+        print(self._affichage.colonnes([avant1, avant2, apres1, apres2]))
+        print()
+        
     def cartes_achetables(self):
         cartes = []
         joueur = self.joueur_actuel
