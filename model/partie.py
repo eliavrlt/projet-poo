@@ -114,7 +114,19 @@ class Partie:
                 print(f"{monument.nom} | Prix : {monument.cout} pièces")
         cartes = self.cartes_achetables()
 
-        self.achat_cartes()
+        # Affichage : Photo de la ville AVANT l'achat
+        avant = self._affichage.bloc_ville(joueur)
+
+        achete = self.achat_cartes()
+
+        # Affichage : Si un achat a eu lieu : photo APRÈS, et on met les deux côte à côte
+        if achete:
+            apres = self._affichage.bloc_ville(joueur)
+            avant[0] += "  (avant)"
+            apres[0] += "  (après)"
+            print()
+            print(self._affichage.colonnes([avant, apres]))
+            print()
 
         if self.victoire() :        # Victoire : on vérifie AVANT de passer la main (victoire lit le joueur actuel)
             self._gagnant = self.joueur_actuel
