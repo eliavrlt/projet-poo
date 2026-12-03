@@ -88,3 +88,19 @@ class Affichage:
                 morceaux.append(de[i])           # la ligne numéro i de ce dé
             lignes.append("  ".join(morceaux))   # deux espaces entre les dés
         return "\n".join(lignes)
+
+     def colonnes(self, blocs):
+        """Colle plusieurs blocs de texte côte à côte.
+        blocs : une liste de blocs ; chaque bloc est une liste de lignes (des textes).
+        """
+        largeurs = [max(len(ligne) for ligne in bloc) for bloc in blocs]   # largeur de chaque colonne
+        hauteur = max(len(bloc) for bloc in blocs)                          # nombre de lignes du plus grand bloc
+
+        lignes = []
+        for i in range(hauteur):
+            morceaux = []
+            for bloc, largeur in zip(blocs, largeurs):
+                texte = bloc[i] if i < len(bloc) else ""                      
+                morceaux.append(texte.ljust(largeur))
+            lignes.append(" | ".join(morceaux))
+        return "\n".join(lignes)
