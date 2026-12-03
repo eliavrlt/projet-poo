@@ -1,3 +1,16 @@
+import re
+from model.etablissement import Bleu, Vert, Rouge, Violet
+
+COULEURS = {
+    "bleu": "\033[34m",
+    "vert": "\033[32m",
+    "rouge": "\033[31m",
+    "violet": "\033[35m",
+    "monument": "\033[33m",
+}
+FIN_COULEUR = "\033[0m"
+CODES_ANSI = re.compile(r"\033\[[0-9;]*m")   # repère les codes de couleur
+
 # Les dés en ASCII
 # Les 3 lignes du milieu de chaque face (Chaque face est un tuple de 3 chaînes : rangée du haut, du milieu et du bas. Chaque chaîne fait exactement 7 caractères, espaces compris).
 FACES_DES = {
@@ -93,7 +106,7 @@ class Affichage:
         """Colle plusieurs blocs de texte côte à côte.
         blocs : une liste de blocs ; chaque bloc est une liste de lignes (des textes).
         """
-        largeurs = [max(len(ligne) for ligne in bloc) for bloc in blocs]   # largeur de chaque colonne
+        largeurs = [max(self.largeur_visible(ligne) for ligne in bloc) for bloc in blocs]   # largeur de chaque colonne
         hauteur = max(len(bloc) for bloc in blocs)                          # nombre de lignes du plus grand bloc
 
         lignes = []
@@ -101,29 +114,50 @@ class Affichage:
             morceaux = []
             for bloc, largeur in zip(blocs, largeurs):
                 texte = bloc[i] if i < len(bloc) else ""                      
-                morceaux.append(texte.ljust(largeur))
+                morceaux.append(texte + " " * (largeur - self.largeur_visible(texte)))
             lignes.append(" | ".join(morceaux))
         return "\n".join(lignes)
 
     def bloc_ville(self, joueur):
-        """Renvoie la ville d'un joueur sous forme de liste de lignes."""
+        """Renvoie la ville d'un joueur sous forme de liste de lignes (en couleur)."""
         lignes = [f"Ville de {joueur.nom}"]
 
-        # Compter les établissements : {"Champ de blé": 3, "Boulangerie": 1}
         compteur = {}
+        cartes = {}      # une carte de chaque nom, pour connaître sa couleur
         for carte in joueur.ville.etablissements:
             compteur[carte.nom] = compteur.get(carte.nom, 0) + 1
+            cartes[carte.nom] = carte
 
         for nom, quantite in compteur.items():
-            lignes.append(f"{nom} x{quantite}")
+            lignes.append(self.couleur_carte(cartes[nom], f"{nom} x{quantite}"))
 
-        # Monuments construits
         for monument in joueur.ville.monuments:
             if monument.construit:
-                lignes.append(monument.nom)
+                lignes.append(self.couleur(monument.nom, "monument"))
 
         return lignes
 
     def texte_villes(self, joueurs):
         """Les villes de plusieurs joueurs, côte à côte."""
         return self.colonnes([self.bloc_ville(j) for j in joueurs])
+
+
+    def couleur(self, texte, nom_couleur):
+        """Entoure le texte du code de la couleur demandée."""
+        return f"{COULEURS[nom_couleur]}{texte}{FIN_COULEUR}"
+
+    def largeur_visible(self, texte):
+        """Longueur du texte sans compter les codes de couleur."""
+        return len(CODES_ANSI.sub("", texte))
+
+    def couleur_carte(self, carte, texte):
+        """Colorie le texte selon la classe de la carte."""
+        if isinstance(carte, Bleu):
+            return self.couleur(texte, "bleu")
+        if isinstance(carte, Vert):
+            return self.couleur(texte, "vert")
+        if isinstance(carte, Rouge):
+            return self.couleur(texte, "rouge")
+        if isinstance(carte, Violet):
+            return self.couleur(texte, "violet")
+        return texte
