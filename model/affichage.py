@@ -7,9 +7,12 @@ COULEURS = {
     "rouge": "\033[31m",
     "violet": "\033[35m",
     "monument": "\033[33m",
+    "titre": "\033[1;36m",      # cyan gras
+    "section": "\033[1;33m",    # jaune gras
 }
 FIN_COULEUR = "\033[0m"
 CODES_ANSI = re.compile(r"\033\[[0-9;]*m")   # repère les codes de couleur
+COULEURS_CARTES = False   # True = colorier aussi les cartes (bleu/vert/rouge/violet)
 
 # Les dés en ASCII
 # Les 3 lignes du milieu de chaque face (Chaque face est un tuple de 3 chaînes : rangée du haut, du milieu et du bas. Chaque chaîne fait exactement 7 caractères, espaces compris).
@@ -118,9 +121,9 @@ class Affichage:
             lignes.append(" | ".join(morceaux))
         return "\n".join(lignes)
 
-    def bloc_ville(self, joueur):
+    def bloc_ville(self, joueur, suffixe=""):
         """Renvoie la ville d'un joueur sous forme de liste de lignes (en couleur)."""
-        lignes = [f"Ville de {joueur.nom}"]
+        lignes = [self.titre(f"Ville de {joueur.nom}{suffixe}")]
 
         compteur = {}
         cartes = {}      # une carte de chaque nom, pour connaître sa couleur
@@ -133,7 +136,7 @@ class Affichage:
 
         for monument in joueur.ville.monuments:
             if monument.construit:
-                lignes.append(self.couleur(monument.nom, "monument"))
+                lignes.append(self.couleur(monument.nom, "monument") if COULEURS_CARTES else monument.nom)
 
         return lignes
 
@@ -152,6 +155,8 @@ class Affichage:
 
     def couleur_carte(self, carte, texte):
         """Colorie le texte selon la classe de la carte."""
+        if not COULEURS_CARTES:
+            return texte
         if isinstance(carte, Bleu):
             return self.couleur(texte, "bleu")
         if isinstance(carte, Vert):
@@ -161,3 +166,9 @@ class Affichage:
         if isinstance(carte, Violet):
             return self.couleur(texte, "violet")
         return texte
+
+    def titre(self, texte):
+        return self.couleur(texte, "titre")
+
+    def section(self, texte):
+        return self.couleur(texte, "section")
