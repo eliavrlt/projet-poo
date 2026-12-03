@@ -44,3 +44,12 @@ Quelques règles à respecter pour faciliter le travail en groupe :
 ### Cas limite : 
 un monument acheté pendant un tour est-il actif tout de suite ?
 Si un joueur fait un double pendant son tour puis achète le Parc d'attractions avant la fin de ce même tour, notre code le fait rejouer, car le bloc du Parc est vérifié après l'achat. Le livret dit seulement qu'un monument construit est « maintenant actif », sans préciser s'il l'est dès ce tour ou seulement au suivant. Deux lectures sont possibles : (A) l'effet est actif immédiatement, ce que fait notre code actuel ; (B) l'effet ne compte qu'à partir du tour suivant, ce qui demanderait de noter avant l'achat si le joueur avait déjà le Parc. Nous avons gardé la lecture A, qui suit la formulation du livret
+
+
+### Redondance de l'affichage en cours de tour: ###
+
+Notre affichage comporte une incohérence connue : à chaque tour, la liste des établissements du joueur apparaît deux fois, une première fois dans le bloc « Vos établissements » affiché avant l'achat, puis dans les colonnes « Ville de … » affichées à la fin du tour. De même, après un achat, la ville du joueur est affichée, puis immédiatement reprise dans les colonnes. Enfin, le tableau des cartes disponibles est affiché aussi pour les joueurs IA, alors qu'il ne leur sert à rien.
+
+Cette redondance vient de notre façon de travailler. Le moteur de la partie a été écrit en premier, avec des print placés directement dans la classe Partie. La classe Affichage et les colonnes côte à côte n'ont été ajoutées qu'ensuite, sans reprendre les anciens print. Elle révèle une limite de conception : une partie de la logique d'affichage se trouve dans Partie au lieu d'être centralisée dans Affichage, ce qui ne respecte pas la séparation entre le moteur de jeu et sa présentation.
+
+Nous avons choisi de ne pas corriger ce point avant le rendu, car il n'affecte pas le déroulement des parties : les règles, les paiements et la victoire restent corrects. La correction serait simple : supprimer le bloc « Vos établissements », n'afficher le tableau des cartes qu'aux joueurs humains, et faire passer tous les affichages par Affichage.
