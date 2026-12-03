@@ -108,7 +108,7 @@ class Partie:
         print("\n--- Établissements disponibles ---")
         self._reserve.afficher_cartes_disponibles()
 
-        print("\n--- Monuments à construire ---")
+        print("\n" + self._affichage.section("--- Monuments à construire ---"))
         for monument in joueur.ville.monuments:
             if not monument.construit:
                 print(f"{monument.nom} | Prix : {monument.cout} pièces")
@@ -147,14 +147,13 @@ class Partie:
         """Fait jouer des tours jusqu'à ce qu'un joueur gagne."""
 
         while self.gagnant is None:
-            print("\n--------------------------")
-            print("Tour de", self.joueur_actuel.nom)
-            print("--------------------------")
+            # Fait jouer des tours jusqu'à ce qu'un joueur gagne
+            print("\n" + self._affichage.titre(f"===== Tour de {self.joueur_actuel.nom} ====="))
 
             self.tour_joueur()
 
-        print(f"\n {self._gagnant.nom} a gagné la partie !")
-
+        print("\n" + self._affichage.titre(f"{self._gagnant.nom} a gagné la partie !"))
+        
         return self._gagnant
 
 
@@ -233,7 +232,7 @@ class Partie:
                 print("Vous ne pouvez acheter aucune carte.")
                 return False
 
-            print("\n--- Cartes que vous pouvez acheter ---")
+            print("\n" + self._affichage.section("--- Cartes que vous pouvez acheter ---"))
 
             for carte in cartes:
                 print(f"{carte.nom} | Prix : {carte.cout} pièces")
@@ -349,8 +348,8 @@ class Partie:
 
     def echanger_carte(self, joueur1: "Joueur", joueur2:"Joueur", carte1:"Etablissement", carte2:"Etablissement"):
         # Photos AVANT l'échange
-        avant1 = self._affichage.bloc_ville(joueur1)
-        avant2 = self._affichage.bloc_ville(joueur2)
+        avant1 = self._affichage.bloc_ville(joueur1, " (avant)")
+        avant2 = self._affichage.bloc_ville(joueur2, " (avant)")
 
         joueur1.ville.retirer_carte(carte1)
         joueur2.ville.retirer_carte(carte2)
@@ -359,14 +358,8 @@ class Partie:
         joueur2.ville.ajouter_carte(carte1)
 
         # Photos APRÈS l'échange
-        apres1 = self._affichage.bloc_ville(joueur1)
-        apres2 = self._affichage.bloc_ville(joueur2)
-
-        # On étiquette les titres pour distinguer les 4 colonnes
-        avant1[0] += " (avant)"
-        avant2[0] += " (avant)"
-        apres1[0] += " (après)"
-        apres2[0] += " (après)"
+        apres1 = self._affichage.bloc_ville(joueur1, " (après)")
+        apres2 = self._affichage.bloc_ville(joueur2, " (après)")
 
         print(f"\n{joueur1.nom} donne {carte1.nom} et reçoit {carte2.nom} de {joueur2.nom}")
         print(self._affichage.colonnes([avant1, avant2, apres1, apres2]))
