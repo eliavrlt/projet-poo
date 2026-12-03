@@ -172,3 +172,25 @@ class Affichage:
 
     def section(self, texte):
         return self.couleur(texte, "section")
+
+
+
+    def bloc_reserve(self, reserve):
+        """Les établissements encore disponibles, sous forme de liste de lignes."""
+        lignes = [self.section("Établissements disponibles")]
+        for nom, infos in reserve._cartes.items():
+            if reserve.est_disponible(nom):
+                lignes.append(f"{nom} | {infos['objet'].cout} pièces | stock {infos['quantite']}")
+        return lignes
+
+    def bloc_monuments(self, joueur):
+        """Les monuments que le joueur n'a pas encore construits."""
+        lignes = [self.section("Monuments à construire")]
+        for monument in joueur.ville.monuments:
+            if not monument.construit:
+                lignes.append(f"{monument.nom} | {monument.cout} pièces")
+        return lignes
+
+    def texte_choix_achat(self, reserve, joueur):
+        """Établissements disponibles et monuments à construire, côte à côte."""
+        return self.colonnes([self.bloc_reserve(reserve), self.bloc_monuments(joueur)])
