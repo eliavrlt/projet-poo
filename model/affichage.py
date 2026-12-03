@@ -105,7 +105,7 @@ class Affichage:
             lignes.append(" | ".join(morceaux))
         return "\n".join(lignes)
 
-        def bloc_ville(self, joueur):
+    def bloc_ville(self, joueur):
         """Renvoie la ville d'un joueur sous forme de liste de lignes."""
         lignes = [f"Ville de {joueur.nom}"]
 
