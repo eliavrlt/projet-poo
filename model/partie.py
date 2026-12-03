@@ -104,10 +104,11 @@ class Partie:
             print(f"{nom} x{quantite}")
 
 
-        # Choix d'achat : établissements disponibles | monuments à construire
-        print()
-        print(self._affichage.texte_choix_achat(self._reserve, joueur))
-        print()
+        # Choix d'achat : seulement pour un joueur humain
+        if not isinstance(joueur, IA):
+            print()
+            print(self._affichage.texte_choix_achat(self._reserve, joueur))
+            print()
 
         achete = self.achat_cartes()
 
