@@ -119,6 +119,11 @@ class Partie:
         if self.victoire() :        # Victoire : on vérifie AVANT de passer la main (victoire lit le joueur actuel)
             self._gagnant = self.joueur_actuel
             return resultats, total
+
+        # Fin du tour : on montre toutes les villes côte à côte
+        print()
+        print(self._affichage.texte_villes(self._joueurs))
+        print()
         
         if not rejoue:
             self.joueur_suivant()
