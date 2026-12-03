@@ -131,7 +131,7 @@ class Affichage:
             compteur[carte.nom] = compteur.get(carte.nom, 0) + 1
             cartes[carte.nom] = carte
 
-        for nom, quantite in compteur.items():
+        for nom, quantite in sorted(compteur.items()):
             lignes.append(self.couleur_carte(cartes[nom], f"{nom} x{quantite}"))
 
         for monument in joueur.ville.monuments:
