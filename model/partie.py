@@ -1,6 +1,6 @@
 import random
 from model.monument import Monument, Tour_radio, Parc_attraction, Gare
-from model.etablissement import Etablissement, Rouge, Violet, Bleu, Vert
+from model.etablissement import Etablissement, Rouge, Violet, Bleu, Vert, Rose
 from typing import TYPE_CHECKING
 from model.reserve import Reserve
 from model.ia import IA
@@ -20,6 +20,7 @@ class Partie:
         self._indice_courant = 0
         self._gagnant=None
         self._affichage = Affichage()
+        self._passer_tour = False
 
     @property
     def joueurs(self):
@@ -103,7 +104,6 @@ class Partie:
             quantite = sum(1 for carte in self.joueur_actuel.ville.etablissements if carte.nom == nom)
             print(f"{nom} x{quantite}")
 
-
         # Choix d'achat : seulement pour un joueur humain
         if not isinstance(joueur, IA):
             print()
@@ -135,9 +135,17 @@ class Partie:
 
         return resultats, total
 
+    def passer_tour_suivant(self):
+        self._passer_tour = True
+
     def joueur_suivant(self):
+    # Passe au joueur suivant, ou saute son tour si une carte Rose est activée.
     #Passe la main au joueur suivant (sens horaire). Convention du projet : l'ordre de la liste self.joueurs est l'ordre des joueurs autour de la table, dans le sens horaire. Passer au joueur d'indice + 1 revient donc à passer au joueur suivant dans le sens horaire, comme l'impose la règle du jeu
-        self._indice_courant = (self._indice_courant + 1) % len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
+        if self._passer_tour:
+            self._indice_courant = (self._indice_courant + 2) % len(self._joueurs)
+            self._passer_tour = False
+        else:
+            self._indice_courant = (self._indice_courant + 1) % len(self._joueurs) # L'opérateur % (modulo) donne le reste de la division par le nombre de joueurs : il ramène l'indice à 0 après le dernier joueur, ce qui fait boucler le tour.
 
     def jouer(self):
         """Fait jouer des tours jusqu'à ce qu'un joueur gagne."""
@@ -171,6 +179,14 @@ class Partie:
             if isinstance(etablissement, Violet) and etablissement.est_active(resultat, True): #on rajoute copy() parce que si le centre d'affaire echange une carte, on peut rater l'activation de Stade ou Chaine si elles sont echangées
                 etablissement.appliquer_effet(self, self.joueur_actuel)
 
+    def activation_roses(self,resultat:int):
+        """
+        Vérifie si une carte Rose du joueur actuel est activée
+        et applique son effet en faisant passer le tour du joueur suivant.
+        """
+        for carte in self.joueur_actuel.ville.etablissements:
+            if isinstance(carte,Rose) and carte.est_active(resultat,True):
+                carte.appliquer_effet(self)
 
     def revenu(self, resultat: int):
 
@@ -386,5 +402,3 @@ class Partie:
             if not monument.construit:     # un seul monument non construit suffit : pas gagné
                 return False
         return True
-
-

@@ -36,7 +36,7 @@ class Violet(Etablissement):
                  nom: str, effet: int | str, cout: int):
         super().__init__(nb, nom, "violet", effet, cout)
 
-    def est_active(self, resultat, mon_tour):
+    def est_active(self, resultat:int, mon_tour:bool):
         return resultat in self._nb and mon_tour
 
 #les paiements entre les joueurs
@@ -45,7 +45,7 @@ class Rouge(Etablissement):
                  nom: str, effet: int, cout: int):
         super().__init__(nb, nom, "rouge", effet, cout)
 
-    def est_active(self, resultat, mon_tour):
+    def est_active(self, resultat:int, mon_tour:bool):
         return resultat in self._nb and not mon_tour
     
     def appliquer_effet(self, proprietaire: "Joueur", joueur_actuel: "Joueur"):
@@ -58,7 +58,7 @@ class Vert(Etablissement):
                  nom: str, effet: int, cout: int):
         super().__init__(nb, nom, "vert", effet, cout)
 
-    def est_active(self, resultat, mon_tour):
+    def est_active(self, resultat:int, mon_tour:bool):
         return resultat in self._nb and mon_tour
 
     def appliquer_effet(self, proprietaire: "Joueur"):
@@ -70,7 +70,7 @@ class Bleu(Etablissement):
                  nom: str, effet: int, cout: int):
         super().__init__(nb, nom, "bleu", effet, cout)
 
-    def est_active(self, resultat, mon_tour):
+    def est_active(self, resultat:int, mon_tour:bool):
             return resultat in self._nb
 
     def appliquer_effet(self, proprietaire: "Joueur"):
@@ -128,3 +128,18 @@ class Vert_Special(Vert):
                 gain+=self._effet
         proprietaire.recevoir_argent(gain)
 
+class Rose(Etablissement):
+    """
+    Creation d'une nouvelle carte Rose, 
+    qui s'active uniquement pendant le tour du joueur atcuel,
+    et fait passer le tour du joueur suivant
+    """
+    def __init__(self, nb: tuple[int, ...],
+                     nom: str, effet: int, cout: int):
+            super().__init__(nb, nom, "rose", effet, cout)
+
+    def est_active(self, resultat:int, mon_tour:bool):
+            return resultat in self._nb and mon_tour
+        
+    def appliquer_effet(self, partie:"Partie"):
+        partie.passer_tour_suivant()
