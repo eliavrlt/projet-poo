@@ -355,11 +355,26 @@ class Partie:
             return adversaires[int(choix) - 1] #-1 car les indices commencent a 0 et int() car choix est str
 
     def echanger_carte(self, joueur1: "Joueur", joueur2:"Joueur", carte1:"Etablissement", carte2:"Etablissement"):
+        # Photos AVANT l'échange
+        avant1 = self._affichage.bloc_ville(joueur1)
+        avant2 = self._affichage.bloc_ville(joueur2)
+
         joueur1.ville.retirer_carte(carte1)
         joueur2.ville.retirer_carte(carte2)
 
         joueur1.ville.ajouter_carte(carte2)
         joueur2.ville.ajouter_carte(carte1)
+
+        # Photos APRÈS l'échange
+        apres1 = self._affichage.bloc_ville(joueur1)
+        apres2 = self._affichage.bloc_ville(joueur2)
+
+        print(f"\n{joueur1.nom} donne {carte1.nom} et reçoit {carte2.nom} de {joueur2.nom}")
+        print("\n--- AVANT l'échange ---")
+        print(self._affichage.colonnes([avant1, avant2]))
+        print("\n--- APRÈS l'échange ---")
+        print(self._affichage.colonnes([apres1, apres2]))
+        print()
 
     def cartes_achetables(self):
         cartes = []
