@@ -104,15 +104,10 @@ class Partie:
             print(f"{nom} x{quantite}")
 
 
-        # contenu réserve
-        print("\n--- Établissements disponibles ---")
-        self._reserve.afficher_cartes_disponibles()
-
-        print("\n" + self._affichage.section("--- Monuments à construire ---"))
-        for monument in joueur.ville.monuments:
-            if not monument.construit:
-                print(f"{monument.nom} | Prix : {monument.cout} pièces")
-        cartes = self.cartes_achetables()
+        # Choix d'achat : établissements disponibles | monuments à construire
+        print()
+        print(self._affichage.texte_choix_achat(self._reserve, joueur))
+        print()
 
         achete = self.achat_cartes()
 
@@ -390,3 +385,5 @@ class Partie:
             if not monument.construit:     # un seul monument non construit suffit : pas gagné
                 return False
         return True
+
+
