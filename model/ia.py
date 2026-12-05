@@ -116,3 +116,72 @@ class IA_plus_cher(IA):
             return carte_max.nom
 
         return super().achat_cartes(partie) #sinon on renvoie le choix aléatoire de la premiere ia
+
+class IA_Analytique(IA):
+    """
+    IA qui analyse les autres joueurs et les cartes disponibles
+    afin de prendre des décisions plus stratégiques.
+    """
+
+    def choisir_joueur(self, partie:"Partie"):
+        """
+        Récupère les adversaires de l'IA et parcourt leurs établissements.
+        Pour chaque adversaire, récupère son établissement échangeable le plus cher.
+        Compare ensuite les établissements récupérés afin de trouver le plus cher
+        et retourne l'adversaire qui le possède.
+        """
+        meilleur_adversaire = None
+        prix_max = 0
+
+        # Récupérer les adversaires de l'IA
+        adversaires = [
+            joueur for joueur in partie._joueurs
+            if joueur is not self
+        ]
+
+        for joueur in adversaires:
+            cartes = []
+
+            # Récupérer les établissements échangeables de chaque adversaire
+            for etablissement in joueur.ville.etablissements:
+                if not isinstance(etablissement, Violet):
+                    cartes.append(etablissement)
+
+            if len(cartes) > 0:
+                # Récupérer la carte la plus chère chez cet adversaire
+                carte_plus_chere = max(cartes, key=self.prix)
+
+                # Comparer avec le prix maximum déjà trouvé
+                if self.prix(carte_plus_chere) > prix_max:
+                    prix_max = self.prix(carte_plus_chere)
+                    meilleur_adversaire = joueur
+
+        return meilleur_adversaire
+
+    def prix(self, carte):
+        # Récupère le prix d'un établissement pour pouvoir comparer les cartes
+        return carte.cout
+
+    def choisir_carte(self, partie: "Partie", joueur: Joueur):
+        """
+        Choisit la carte à échanger selon la ville concernée.
+        L'IA choisit sa carte échangeable la moins chère
+        et la carte échangeable la plus chère chez l'adversaire.
+        """
+        cartes = []
+
+        for etablissement in joueur.ville.etablissements:
+            if not isinstance(etablissement, Violet):
+                cartes.append(etablissement)
+
+        if len(cartes) == 0: # car par exemple il se peut que l'adversaire n'ait que des cartes violettes
+            return None
+
+        # key permet de comparer les établissements selon leur prix
+        # En cas d'égalité de prix, la première carte rencontrée est sélectionnée
+        if joueur is self:
+            # L'IA récupère son établissement le moins cher
+            return min(cartes, key=self.prix)
+        else:
+            # L'IA récupère l'établissement le plus cher chez l'adversaire
+            return max(cartes, key=self.prix)

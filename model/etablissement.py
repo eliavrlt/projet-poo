@@ -138,9 +138,9 @@ class Vert_Special(Vert):
 
 class Rose(Etablissement):
     """
-    Creation d'une nouvelle carte Rose, 
-    qui s'active uniquement pendant le tour du joueur atcuel,
-    et fait passer le tour du joueur suivant
+    Création d'une nouvelle carte Rose.
+    Elle s'active uniquement pendant le tour de son propriétaire
+    et fait passer le tour du joueur suivant.
     """
     def __init__(self, nb: tuple[int, ...],
                      nom: str, effet: int, cout: int):

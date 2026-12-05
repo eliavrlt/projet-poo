@@ -260,6 +260,8 @@ class Partie:
                 print(f"{carte.nom} | Prix : {carte.cout} pièces")
 
             nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
+            while nom not in [carte.nom for carte in cartes]:
+                nom = input("Réponse invalide. Réessayez : ")
 
         #cas1 :Etablissemnt
         if nom in self._reserve._cartes: # verifie si c'est un établissement
@@ -371,7 +373,7 @@ class Partie:
             return adversaires[int(choix) - 1] #-1 car les indices commencent a 0 et int() car choix est str
 
     def echanger_carte(self, joueur1: "Joueur", joueur2:"Joueur", carte1:"Etablissement", carte2:"Etablissement"):
-        # Photos AVANT l'échange
+        # liste etablissement et monument avant echange
         avant1 = self._affichage.bloc_ville(joueur1, " (avant)")
         avant2 = self._affichage.bloc_ville(joueur2, " (avant)")
 
@@ -381,7 +383,7 @@ class Partie:
         joueur1.ville.ajouter_carte(carte2)
         joueur2.ville.ajouter_carte(carte1)
 
-        # Photos APRÈS l'échange
+        # liste etablissement et monument apres echange
         apres1 = self._affichage.bloc_ville(joueur1, " (après)")
         apres2 = self._affichage.bloc_ville(joueur2, " (après)")
 

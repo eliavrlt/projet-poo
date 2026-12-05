@@ -21,3 +21,11 @@ centre_daff = Centre_daff()
 chaine = Chaine()
 #cartes roses
 station_service = Rose((10,),"Station de service",0,6)
+# Toutes les cartes disponibles dans la réserve
+cartes = [
+    champ_ble, ferme, foret, verger, mine,
+    boulangerie, superette, fromagerie, fabrique, marche,
+    cafe, resto,
+    stade, centre_daff, chaine,
+    station_service
+]
