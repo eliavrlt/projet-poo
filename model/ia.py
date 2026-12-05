@@ -110,9 +110,9 @@ class IA_plus_cher(IA):
             carte_max = cartes[0]
 
             for carte in cartes:
-                if carte.cout > carte_max.cout:
+                if carte.cout > carte_max.cout: #on compare le cout de la carte sélectionnée et dès qu'une carte coute plus elle est remplacée
                     carte_max = carte
 
             return carte_max.nom
 
-        return super().achat_cartes(partie)
+        return super().achat_cartes(partie) #sinon on renvoie le choix aléatoire de la premiere ia
