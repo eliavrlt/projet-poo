@@ -280,7 +280,7 @@ print("Dés :", resultats, "| total :", total, "(attendu : total = somme des dé
 print("Joueur actuel :", partie.joueur_actuel.nom, "(attendu : IA 2)")
 # Test 21 réussi
 
-# Test 22 : achat d'une Ferme par un joueur humain (tapez puis Ferme)
+# Test 22 : achat d'une Ferme par un joueur humain (taper puis Ferme)
 j0 = Joueur("J0", 3, Ville())
 j1 = Joueur("J1", 3, Ville())
 partie = Partie([j0, j1], 1)
@@ -288,11 +288,11 @@ print(partie.achat_cartes())
 print("Argent de J0 :", j0.argent, "(attendu : True, et J0 a 2 pièces)")
 # Test 22 réussi
 
-# Test 23 : choix d'un adversaire par un joueur humain (tape 1)
-# j0 = Joueur("J0", 3, Ville())
-# j1 = Joueur("J1", 3, Ville())
-# partie = Partie([j0, j1], 1)
-# print(partie.choisir_joueur(j0).nom)     # attendu : J1
+# Test 23 : choix d'un adversaire par un joueur humain (taper 1)
+j0 = Joueur("J0", 3, Ville())
+j1 = Joueur("J1", 3, Ville())
+partie = Partie([j0, j1], 1)
+print(partie.choisir_joueur(j0).nom)     # attendu : J1
 
 # Test 24 : Chaîne de télévision (tape 1 pour viser J1)
 # j0 = Joueur("J0", 3, Ville())
