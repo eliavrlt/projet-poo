@@ -11,7 +11,7 @@ ville2=Ville()
 elia=Joueur("Elia", 3, ville2)
 ville3=Ville()
 ryma=Joueur("Ryma", 3, ville3)
-partie=Partie([ryma, elia, traye], 42)
+partie=Partie([ryma, elia, traye], 50)
 
 print(boulangerie.appliquer_effet(ryma))
 print(boulangerie.appliquer_effet(ryma))

@@ -38,7 +38,7 @@ ville3=Ville()
 ryma=Joueur("Ryma", 3, ville3)
 
 tour=Tour_radio()
-partie=Partie([elia, traye, ryma], 42)
+partie=Partie([elia, traye, ryma], 50)
 
 # Vérification des informations
 print("Nom :", tour.nom)

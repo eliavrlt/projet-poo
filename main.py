@@ -4,7 +4,7 @@ Lancement : python main.py """
 
 from model.partie import Partie
 from model.joueur import Joueur
-from model.ia import IA
+from model.ia import IA, IA_plus_cher
 from model.ville import Ville                      
 from model.affichage import Affichage
 

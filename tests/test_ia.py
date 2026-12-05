@@ -1,11 +1,12 @@
 from model.joueur import Joueur
-from model.ia import IA
+from model.ia import IA, IA_plus_cher
 from model.ville import Ville
 from model.partie import Partie
 from model.etablissement import Centre_daff, Violet
 
 joueur1 = IA("IA 1", 3, Ville())
 joueur2 = IA("IA 2", 3, Ville())
+joueur3= IA_plus_cher("IA stratège", 2, Ville())
 
 partie1 = Partie([joueur1, joueur2]) # IA vs IA
 
@@ -121,3 +122,6 @@ centre.appliquer_effet(partie1, joueur1)
 print("Établissements de IA 1 :", [c.nom for c in joueur1.ville.etablissements])
 print("Établissements de IA 2 :", [c.nom for c in joueur2.ville.etablissements])
 # Test 8  réussi
+
+partie = Partie([joueur1, joueur3], 50)
+partie.jouer()
