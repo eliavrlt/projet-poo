@@ -3,10 +3,7 @@ from model.ia import IA, IA_plus_cher
 from model.ville import Ville
 from model.partie import Partie
 from model.etablissement import Centre_daff, Violet
-"""
-QUESTION POUR LES TESTS : ici on peut pas tt lancer donc on fait comment??
 
-"""
 joueur1 = IA("IA 1", 3, Ville())
 joueur2 = IA("IA 2", 3, Ville())
 joueur3= IA_plus_cher("IA stratège", 2, Ville())

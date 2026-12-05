@@ -32,3 +32,5 @@ class Joueur:
             paiement=self._argent # on garde la valeur du paiement avant de mettre à 0 pour savoir quel montant a été payé
             self._argent=0
             return paiement
+
+    

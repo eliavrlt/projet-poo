@@ -53,7 +53,8 @@ class Rouge(Etablissement):
     def est_active(self, resultat:int, mon_tour:bool):
         return resultat in self._nb and not mon_tour
     
-    def appliquer_effet(self, proprietaire: "Joueur", joueur_actuel: "Joueur"):
+    def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        joueur_actuel = partie.joueur_actuel
         montant = joueur_actuel.payer(self._effet)
         proprietaire.recevoir_argent(montant)
 
@@ -66,8 +67,8 @@ class Vert(Etablissement):
     def est_active(self, resultat:int, mon_tour:bool):
         return resultat in self._nb and mon_tour
 
-    def appliquer_effet(self, proprietaire: "Joueur", banque: "Banque"):
-        montant = banque.retirer(self._effet)
+    def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        montant = partie.banque.retirer(self._effet)
         proprietaire.recevoir_argent(montant)
 
 #revenus du joueur par la banque
@@ -79,11 +80,11 @@ class Bleu(Etablissement):
     def est_active(self, resultat:int, mon_tour:bool):
             return resultat in self._nb
 
-    def appliquer_effet(self, proprietaire: "Joueur", banque: "Banque"):
-        montant = banque.retirer(self._effet)
+    def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        montant = partie.banque.retirer(self._effet)
         proprietaire.recevoir_argent(montant)
 
-    #cartes violettes
+#cartes violettes
 class Stade(Violet):
     def __init__(self):
         super().__init__((6,), "Stade", 2, 6) # attention : 2 de la part de CHAQUE joueur
@@ -128,12 +129,12 @@ class Vert_Special(Vert):
         super().__init__(nb, nom, effet, cout)
         self._cartes_concernees = cartes_concernees
 
-    def appliquer_effet(self, proprietaire:"Joueur", banque:"Banque"):
+    def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
         gain=0
         for etablissement in proprietaire.ville.etablissements:
             if etablissement.nom in self._cartes_concernees:
                 gain+=self._effet
-        montant = banque.retirer(gain)
+        montant = partie.banque.retirer(gain)
         proprietaire.recevoir_argent(montant)
 
 class Rose(Etablissement):
@@ -149,5 +150,5 @@ class Rose(Etablissement):
     def est_active(self, resultat:int, mon_tour:bool):
             return resultat in self._nb and mon_tour
         
-    def appliquer_effet(self, partie:"Partie"):
+    def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
         partie.passer_tour_suivant()

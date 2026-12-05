@@ -101,18 +101,9 @@ class Partie:
         self.activation_roses(total)
 
         print("Argent disponible :", self.joueur_actuel.argent)
-
-        # Affichage des établissements du joueur avec leur quantité
-        print("\n--- Vos établissements ---")
-
-        noms = [] #garder chaque nom une seule fois
-        for carte in self.joueur_actuel.ville.etablissements: 
-            if carte.nom not in noms:
-                noms.append(carte.nom)  # On ajoute le nom seulement s'il n'est pas déjà dans la liste
-        # On compte le nombre de cartes pour chaque établissement
-        for nom in noms:
-            quantite = sum(1 for carte in self.joueur_actuel.ville.etablissements if carte.nom == nom)
-            print(f"{nom} x{quantite}")
+        print()
+        print("\n".join(self._affichage.bloc_ville(joueur)))
+        print()
 
         # Choix d'achat : seulement pour un joueur humain
         if not isinstance(joueur, IA):
@@ -181,7 +172,7 @@ class Partie:
 
             for etablissement in adversaire.ville.etablissements:
                 if isinstance(etablissement, Rouge) and etablissement.est_active(resultat, False): #isinstance sert à verifier qu'un objet appartient à une certaine classe
-                    etablissement.appliquer_effet(adversaire, self.joueur_actuel)
+                    etablissement.appliquer_effet(self, adversaire)
 
     #chaine de tele ou stade (paiement des autres vers le joueur actuel)
     def paiement_violets(self, resultat:int):     
@@ -196,7 +187,7 @@ class Partie:
         """
         for carte in self.joueur_actuel.ville.etablissements:
             if isinstance(carte,Rose) and carte.est_active(resultat,True):
-                carte.appliquer_effet(self)
+                carte.appliquer_effet(self, self.joueur_actuel)
 
     def revenu(self, resultat: int):
 
@@ -206,7 +197,7 @@ class Partie:
             for etablissement in joueur.ville.etablissements:
                 if isinstance(etablissement, Vert) or isinstance(etablissement, Bleu):
                     if etablissement.est_active(resultat, mon_tour):
-                        etablissement.appliquer_effet(joueur, self._banque)
+                        etablissement.appliquer_effet(self, joueur)
 
     def souhaite_relancer(self) -> bool:
         joueur = self.joueur_actuel
@@ -307,9 +298,9 @@ class Partie:
             print("Ce monument n'existe pas.")
             return False
 
-    def souhaite_echanger(self,proprietaire:"Joueur")->bool:
-        if isinstance(proprietaire, IA):
-            return proprietaire.souhaite_echanger(self)
+    def souhaite_echanger(self, decideur: "Joueur") -> bool:
+        if isinstance(decideur, IA):
+            return decideur.souhaite_echanger(self)
         
         reponse = input("Souhaitez-vous échanger une carte ? (1 = Oui, 0 = Non) : ")
         
@@ -318,7 +309,7 @@ class Partie:
         
         return reponse == "1"
 
-    def choisir_carte(self, joueur: "Joueur", decideur: "Joueur"):
+    def choisir_carte(self, proprietaire: "Joueur", decideur: "Joueur") -> Etablissement | None:
         """
         Permet au décideur de choisir un établissement échangeable
         dans la ville du joueur indiqué.
@@ -327,7 +318,7 @@ class Partie:
         """
         cartes = []
 
-        for etablissement in joueur.ville.etablissements:
+        for etablissement in proprietaire.ville.etablissements:
             if not isinstance(etablissement, Violet):
                 cartes.append(etablissement)
 
@@ -336,9 +327,9 @@ class Partie:
             return None
         
         if isinstance(decideur, IA):
-            return decideur.choisir_carte(self, joueur)
+            return decideur.choisir_carte(self, proprietaire)
 
-        print(f"\nChoisissez un établissement dans la ville de {joueur.nom} :")
+        print(f"\nChoisissez un établissement dans la ville de {proprietaire.nom} :")
 
         for i in range(len(cartes)):
             print(i + 1, cartes[i].nom)
@@ -350,17 +341,17 @@ class Partie:
 
         return cartes[int(choix) - 1]
 
-    def choisir_joueur(self, proprietaire: "Joueur"):        
+    def choisir_joueur(self, decideur: "Joueur") -> "Joueur":      
         #cas1: IA
-        if isinstance(proprietaire, IA):
-            return proprietaire.choisir_joueur(self) #on appelle choisir_joueur() de la classe IA retourne directement l'adversaire
+        if isinstance(decideur, IA):
+            return decideur.choisir_joueur(self) #on appelle choisir_joueur() de la classe IA retourne directement l'adversaire
         
         #cas2: humain
         else:
             adversaires = []
         
             for joueur in self._joueurs:
-                if joueur != proprietaire:
+                if joueur != decideur:
                     adversaires.append(joueur) #on recupere la liste des adversaires
         
             for i in range(len(adversaires)):
