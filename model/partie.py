@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from model.reserve import Reserve
 from model.ia import IA
 from model.affichage import Affichage
+from model.banque import Banque
 
 if TYPE_CHECKING:
     from model.joueur import Joueur
@@ -21,6 +22,14 @@ class Partie:
         self._gagnant=None
         self._affichage = Affichage()
         self._passer_tour = False
+        self._banque = Banque()
+
+        for joueur in self._joueurs:
+            self._banque.retirer(joueur.argent) #pour chaque joueur ajouté dans la liste on retire 3 pieces de la banque
+
+    @property
+    def banque(self):
+        return self._banque
 
     @property
     def joueurs(self):
@@ -196,7 +205,7 @@ class Partie:
             for etablissement in joueur.ville.etablissements:
                 if isinstance(etablissement, Vert) or isinstance(etablissement, Bleu):
                     if etablissement.est_active(resultat, mon_tour):
-                        etablissement.appliquer_effet(joueur)
+                        etablissement.appliquer_effet(joueur, self._banque)
 
     def souhaite_relancer(self) -> bool:
         joueur = self.joueur_actuel
@@ -263,6 +272,7 @@ class Partie:
 
             if self.joueur_actuel.argent >= prix:
                 self.joueur_actuel.payer(prix)
+                self._banque.ajout(prix)
                 carte = self._reserve.prendre_carte(nom)
                 self.joueur_actuel.ville.ajouter_carte(carte)
                 print(f"{joueur.nom} achète l'établissement : {nom} !")
@@ -283,6 +293,7 @@ class Partie:
 
                     if self.joueur_actuel.argent >= monument.cout:
                         self.joueur_actuel.payer(monument.cout)
+                        self._banque.ajout(monument.cout)
                         monument.construire()
                         print(f"{joueur.nom} construit le monument : {monument.nom} !")
                         return True

@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from model.joueur import Joueur
     from model.partie import Partie
+    from model.banque import Banque
 
 # les differentes cartes
 class Etablissement:
@@ -61,8 +62,9 @@ class Vert(Etablissement):
     def est_active(self, resultat:int, mon_tour:bool):
         return resultat in self._nb and mon_tour
 
-    def appliquer_effet(self, proprietaire: "Joueur"):
-        proprietaire.recevoir_argent(self._effet)
+    def appliquer_effet(self, proprietaire: "Joueur", banque: "Banque"):
+        montant = banque.retirer(self._effet)
+        proprietaire.recevoir_argent(montant)
 
 #revenus du joueur par la banque
 class Bleu(Etablissement):
@@ -73,8 +75,9 @@ class Bleu(Etablissement):
     def est_active(self, resultat:int, mon_tour:bool):
             return resultat in self._nb
 
-    def appliquer_effet(self, proprietaire: "Joueur"):
-        proprietaire.recevoir_argent(self._effet)
+    def appliquer_effet(self, proprietaire: "Joueur", banque: "Banque"):
+        montant = banque.retirer(self._effet)
+        proprietaire.recevoir_argent(montant)
 
     #cartes violettes
 class Stade(Violet):
