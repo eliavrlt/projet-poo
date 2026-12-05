@@ -98,6 +98,7 @@ class Partie:
         self.paiement_rouges(total)
         self.revenu(total)
         self.paiement_violets(total)
+        self.activation_roses(total)
 
         print("Argent disponible :", self.joueur_actuel.argent)
 
@@ -272,7 +273,7 @@ class Partie:
 
             if self.joueur_actuel.argent >= prix:
                 self.joueur_actuel.payer(prix)
-                self._banque.ajout(prix)
+                self._banque.ajouter(prix)
                 carte = self._reserve.prendre_carte(nom)
                 self.joueur_actuel.ville.ajouter_carte(carte)
                 print(f"{joueur.nom} achète l'établissement : {nom} !")
@@ -293,7 +294,7 @@ class Partie:
 
                     if self.joueur_actuel.argent >= monument.cout:
                         self.joueur_actuel.payer(monument.cout)
-                        self._banque.ajout(monument.cout)
+                        self._banque.ajouter(monument.cout)
                         monument.construire()
                         print(f"{joueur.nom} construit le monument : {monument.nom} !")
                         return True

@@ -5,6 +5,10 @@ if TYPE_CHECKING:
     from model.partie import Partie
     from model.banque import Banque
 
+"""
+ELIA : CE QU'IL ME RESTE A FAIRE : ajouter la banque pour les effets des cartes vertes speciales + une des violettes 
+"""
+
 # les differentes cartes
 class Etablissement:
     def __init__(self, nb: tuple[int, ...],
@@ -124,12 +128,13 @@ class Vert_Special(Vert):
         super().__init__(nb, nom, effet, cout)
         self._cartes_concernees = cartes_concernees
 
-    def appliquer_effet(self, proprietaire:"Joueur"):
+    def appliquer_effet(self, proprietaire:"Joueur", banque:"Banque"):
         gain=0
         for etablissement in proprietaire.ville.etablissements:
             if etablissement.nom in self._cartes_concernees:
                 gain+=self._effet
-        proprietaire.recevoir_argent(gain)
+        montant = banque.retirer(gain)
+        proprietaire.recevoir_argent(montant)
 
 class Rose(Etablissement):
     """
