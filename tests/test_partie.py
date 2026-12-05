@@ -294,13 +294,13 @@ j1 = Joueur("J1", 3, Ville())
 partie = Partie([j0, j1], 1)
 print(partie.choisir_joueur(j0).nom)     # attendu : J1
 
-# Test 24 : Chaîne de télévision (tape 1 pour viser J1)
-# j0 = Joueur("J0", 3, Ville())
-# j1 = Joueur("J1", 10, Ville())
-# partie = Partie([j0, j1], 1)
-# j0.ville.ajouter_carte(chaine)
-# partie.paiement_violets(6)
-# print(j0.argent, j1.argent)              # attendu : 8 et 5
+# Test 24 : Chaîne de télévision (taper 1 pour viser J1)
+j0 = Joueur("J0", 3, Ville())
+j1 = Joueur("J1", 10, Ville())
+partie = Partie([j0, j1], 1)
+j0.ville.ajouter_carte(chaine)
+partie.paiement_violets(6)
+print(j0.argent, j1.argent)              # attendu : 8 et 5
 
 
 # Test final : une partie complète entre deux IA
