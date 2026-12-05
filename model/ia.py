@@ -91,3 +91,28 @@ class IA(Joueur):
         Retourne True pour échanger et False pour rien échanger.
         """
         return partie.choix_aleatoire([True, False]) 
+
+class IA_plus_cher(IA):
+    """ cette ia est créée pour acheter les cartes les plus chères qu'elle peut 
+    acheter en fonction de son argent mais ce n'est pas systématique (50/50) pour pouvoir 
+    quand meme economiser pour les monuments et meme acheter des plus petites cartes sinon elle 
+    risque de perdre """
+    def achat_cartes(self, partie: "Partie") -> str | None:
+
+
+        cartes = partie.cartes_achetables()
+
+        if len(cartes) == 0:
+            return None
+
+        if self.argent >= 4 and partie.choix_aleatoire([True, False]): # ici est modélisé la proba 50/50
+
+            carte_max = cartes[0]
+
+            for carte in cartes:
+                if carte.cout > carte_max.cout:
+                    carte_max = carte
+
+            return carte_max.nom
+
+        return super().achat_cartes(partie)
