@@ -30,8 +30,12 @@ class Etablissement:
     @property
     def type(self)->str:
         return self._type
-  
 
+    @property
+    def effet(self) -> int | str:
+        return self._effet
+  
+# effets speciaux seulement pendant le tour du propriétaire
 class Violet(Etablissement):
     def __init__(self, nb: tuple[int, ...],
                  nom: str, effet: int | str, cout: int):
@@ -40,7 +44,7 @@ class Violet(Etablissement):
     def est_active(self, resultat:int, mon_tour:bool):
         return resultat in self._nb and mon_tour
 
-#les paiements entre les joueurs
+#les paiements entre les joueurs seulement pendant le tour du proprietaire
 class Rouge(Etablissement):
     def __init__(self, nb: tuple[int, ...],
                  nom: str, effet: int, cout: int):
@@ -51,6 +55,11 @@ class Rouge(Etablissement):
     
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
         joueur_actuel = partie.joueur_actuel
+
+        for monument in proprietaire.ville.monuments:
+            if monument.nom == "Centre commercial":
+                self._effet += monument.appliquer_effet(self) # on ajoute 1 à l'effet de la boulangerie par ex si le joueur a centre commercial
+
         montant = joueur_actuel.payer(self._effet)
         proprietaire.recevoir_argent(montant)
 
@@ -64,6 +73,10 @@ class Vert(Etablissement):
         return resultat in self._nb and mon_tour
 
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        for monument in proprietaire.ville.monuments:
+            if monument.nom == "Centre commercial":
+                self._effet += monument.appliquer_effet(self)
+        
         montant = partie.banque.retirer(self._effet)
         proprietaire.recevoir_argent(montant)
 
@@ -82,6 +95,7 @@ class Bleu(Etablissement):
 
 #cartes violettes
 class Stade(Violet):
+    """permet de recevoir"""
     def __init__(self):
         super().__init__((6,), "Stade", 2, 6) # attention : 2 de la part de CHAQUE joueur
 
@@ -115,6 +129,7 @@ class Chaine(Violet):
         super().__init__((6,), "Chaîne de Télévision", 5, 7)
         
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        """permet au proprio de recevoir 5 pièces de la part du joueur de son choix"""
         adversaire = partie.choisir_joueur(proprietaire)
         montant = adversaire.payer(self._effet)
         proprietaire.recevoir_argent(montant)
@@ -140,7 +155,7 @@ class Rose(Etablissement):
     et fait passer le tour du joueur suivant.
     """
     def __init__(self, nb: tuple[int, ...],
-                     nom: str, effet: int, cout: int):
+                     nom: str, effet: int | str, cout: int):
             super().__init__(nb, nom, "rose", effet, cout)
 
     def est_active(self, resultat:int, mon_tour:bool):

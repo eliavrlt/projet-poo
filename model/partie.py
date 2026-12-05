@@ -1,4 +1,5 @@
 import random
+import pickle
 from model.monument import Monument, Tour_radio, Parc_attraction, Gare
 from model.etablissement import Etablissement, Rouge, Violet, Bleu, Vert, Rose
 from typing import TYPE_CHECKING
@@ -248,7 +249,7 @@ class Partie:
             print("\n" + self._affichage.section("--- Cartes que vous pouvez acheter ---"))
 
             for carte in cartes:
-                print(f"{carte.nom} | Prix : {carte.cout} pièces")
+                print(f"{carte.nom} | Prix : {carte.cout} pièces| effet : {carte.effet}")
 
             nom = input("Quelle carte souhaitez-vous acheter ? ") #on va devoir faire attention à l'orthographe!!
             while nom not in [carte.nom for carte in cartes]:
@@ -407,3 +408,15 @@ class Partie:
             if not monument.construit:     # un seul monument non construit suffit : pas gagné
                 return False
         return True
+
+    def sauvegarder(self):
+        with open("sauvegarde.pkl", "wb") as fichier:
+                  pickle.dump(self, fichier)
+        print("partie sauvegardée")
+
+    @staticmethod
+    def charger_partie():
+        with open("sauvegarde.pkl", "rb") as fichier:
+            partie = pickle.load(fichier)
+
+        return partie

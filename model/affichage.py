@@ -180,7 +180,7 @@ class Affichage:
         lignes = [self.section("Établissements disponibles")]
         for nom, infos in reserve._cartes.items():
             if reserve.est_disponible(nom):
-                lignes.append(f"{nom} | {infos['objet'].cout} pièces | stock {infos['quantite']}")
+                lignes.append(f"{nom} | {infos['objet'].cout} pièces | stock {infos['quantite']} | effet : {infos['objet'].effet}")
         return lignes
 
     def bloc_monuments(self, joueur):

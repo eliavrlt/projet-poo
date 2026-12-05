@@ -1,4 +1,5 @@
 from typing import TYPE_CHECKING
+from model.etablissement import Etablissement
 
 if TYPE_CHECKING:
     from model.partie import Partie
@@ -27,6 +28,7 @@ class Monument:
 
 
 class Gare(Monument):
+    """permet au joueur qui a cette carte construite de lancer 1 ou 2 dés"""
     def __init__(self):
         super().__init__("Gare", 4)
 
@@ -40,16 +42,19 @@ class Gare(Monument):
     
 
 class Centre_commercial(Monument):
+    """permet au joueur d'augmenter ses revenus d'une pièce pour chaque boulangerie, superette, café et restaurant possédé"""
     def __init__(self):
         super().__init__("Centre commercial", 10)
 
-    def appliquer_effet(self, proprietaire:"Joueur"):
-            if proprietaire.ville.a_monument("Centre commercial"):
-                if self._nom in ("Boulangerie", "Superette", "Restaurant", "Café"):
-                    self.effet+=1
-            proprietaire.recevoir_argent(self._effet)
+    def appliquer_effet(self, carte: "Etablissement") -> int:
+        if self.construit:
+            if carte.nom in ("Boulangerie", "Superette", "Restaurant", "Café"):
+                return 1
+
+        return 0
 
 class Parc_attraction(Monument):
+    """permet au joueur de rejouer lorsqu'il obtient un double si sa carte est construite"""
     def __init__(self):
         super().__init__("Parc d'attractions", 16)
 
@@ -59,6 +64,7 @@ class Parc_attraction(Monument):
                 and resultat[0] == resultat[1])
 
 class Tour_radio(Monument):
+    """permet au joueur de relancer ses dés une fois par tour mais remplace le précédent"""
     def __init__(self):
         super().__init__("Tour radio", 22)
 

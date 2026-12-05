@@ -20,7 +20,7 @@ stade = Stade()
 centre_daff = Centre_daff()
 chaine = Chaine()
 #cartes roses
-station_service = Rose((10,),"Station de service",0,6)
+station_service = Rose((10,),"Station de service","passer son tour",6)
 # Toutes les cartes disponibles dans la réserve
 cartes = [
     champ_ble, ferme, foret, verger, mine,

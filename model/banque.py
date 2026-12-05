@@ -6,16 +6,16 @@ class Banque:
     def argent(self):
         return self._argent
 
-    @argent.setter
-    def argent(self, montant: int):
+    def ajouter(self, montant: int):
         if montant < 0:
             raise ValueError("Le montant doit être positif ou nul")
-        self._argent = montant
+        self._argent += montant
 
-    def ajouter(self, montant:int):
-        self.argent+=montant
 
-    def retirer(self, montant:int):
-        montant = min(montant, self._argent)
-        self._argent -= montant
-        return montant
+    def retirer(self, montant: int) -> int:
+            if montant < 0:
+                raise ValueError("Le montant doit être positif ou nul")
+
+            montant = min(montant, self._argent)
+            self._argent -= montant
+            return montant

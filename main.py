@@ -48,15 +48,26 @@ def creer_joueurs():
     return joueurs
 
 
-partie = Partie(creer_joueurs())
+print("1. Nouvelle partie")
+print("2. Reprendre une partie")
+
+choix = input("Votre choix : ")
+
+if choix == "2":
+    try:
+        partie = Partie.charger_partie()
+    except FileNotFoundError:
+        print("Aucune sauvegarde disponible.")
+        partie = Partie(creer_joueurs())
+else:
+    partie = Partie(creer_joueurs())
 affichage = Affichage()
 
 while partie.gagnant is None:
     print(affichage.etat_joueurs(partie.joueurs, partie.indice_courant))
     joueur = partie.joueur_actuel                    # on note QUI joue avant que la main change
     print(affichage.texte_tour(joueur, "debut"))
-#   print(affichage.texte_lancer(joueur, resultats)) # desactiver : car déjà ecrit directement dans Partie, sinon ça créerait un doublon de phrase
-#   print(affichage.dessin_des(resultats))           # desactiver : car déjà ecrit directement dans Partie, sinon ça créerait un doublon de phrase
     resultats, total = partie.tour_joueur()
+    partie.sauvegarder() # point de sauvegarde
 
 print(affichage.texte_tour(partie.gagnant, "victoire"))
