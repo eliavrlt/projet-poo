@@ -4,33 +4,59 @@ Lancement : python main.py """
 
 from model.partie import Partie
 from model.joueur import Joueur
-from model.ia import IA, IA_plus_cher
-from model.ville import Ville                      
+from model.ia import IA, IA_plus_cher, IA_Analytique
+from model.ville import Ville
 from model.affichage import Affichage
+
+# Les types de joueurs proposés au lancement : numéro -> (description, classe)
+# Pour proposer une nouvelle IA, il suffit d'ajouter une ligne ici.
+TYPES_JOUEURS = {
+    "0": ("Humain", Joueur),
+    "1": ("IA aléatoire", IA),
+    "2": ("IA qui préfère les cartes chères", IA_plus_cher),
+    "3": ("IA analytique", IA_Analytique),
+}
+
+
+def demander_nombre_joueurs():
+    """Demande le nombre de joueurs jusqu'à obtenir un nombre entre 2 et 4."""
+    reponse = input("Combien de joueurs (2 à 4) ? ")
+    while reponse not in ("2", "3", "4"):
+        reponse = input("Réponse invalide. Tapez 2, 3 ou 4 : ")
+    return int(reponse)
+
+
+def demander_type_joueur():
+    """Demande le type d'un joueur (humain ou une des IA) et renvoie sa classe."""
+    print("Type de joueur :")
+    for numero, (description, _) in TYPES_JOUEURS.items():
+        print(f"  {numero} = {description}")
+    reponse = input("Votre choix : ")
+    while reponse not in TYPES_JOUEURS:
+        reponse = input("Choix invalide. Réessayez : ")
+    return TYPES_JOUEURS[reponse][1]
 
 
 def creer_joueurs():
-    """Demande le nombre de joueurs (2 à 4) et leurs noms."""
-    nb = int(input("Combien de joueurs (2 à 4) ? "))
+    """Demande le nombre de joueurs (2 à 4), leurs noms et leur type."""
+    nb = demander_nombre_joueurs()
     joueurs = []
     for i in range(nb):
         nom = input(f"Nom du joueur {i + 1} : ")
-        est_ia = input("Ce joueur est-il une IA ? (1 = Oui, 0 = Non) : ") == "1"
-        if est_ia:
-            joueurs.append(IA(nom, 3, Ville()))         # l'IA hérite du constructeur de Joueur
-        else:
-            joueurs.append(Joueur(nom, 3, Ville()))     # 3 pièces au départ, une Ville pour chacun
+        classe = demander_type_joueur()
+        joueurs.append(classe(nom, 3, Ville()))   # 3 pièces au départ, une Ville pour chacun
     return joueurs
+
 
 partie = Partie(creer_joueurs())
 affichage = Affichage()
 
 while partie.gagnant is None:
     print(affichage.etat_joueurs(partie.joueurs, partie.indice_courant))
-    joueur = partie.joueur_actuel                   # on note QUI joue avant que la main change
+    joueur = partie.joueur_actuel                    # on note QUI joue avant que la main change
     print(affichage.texte_tour(joueur, "debut"))
-    resultats, total = partie.tour_joueur()
 #   print(affichage.texte_lancer(joueur, resultats)) # desactiver : car déjà ecrit directement dans Partie, sinon ça créerait un doublon de phrase
 #   print(affichage.dessin_des(resultats))           # desactiver : car déjà ecrit directement dans Partie, sinon ça créerait un doublon de phrase
+    resultats, total = partie.tour_joueur()
 
-print(affichage.texte_tour(partie.gagnant, "victoire"))        
+print(affichage.texte_tour(partie.gagnant, "victoire"))
