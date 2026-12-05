@@ -280,14 +280,13 @@ print("Dés :", resultats, "| total :", total, "(attendu : total = somme des dé
 print("Joueur actuel :", partie.joueur_actuel.nom, "(attendu : IA 2)")
 # Test 21 réussi
 
-
-# Tests avec le clavier : retire le # devant les lignes pour les lancer à la main
-
 # Test 22 : achat d'une Ferme par un joueur humain (tape 1 puis Ferme)
-# j0 = Joueur("J0", 3, Ville())
-# j1 = Joueur("J1", 3, Ville())
-# partie = Partie([j0, j1], 1)
-# print(partie.achat_cartes())             # attendu : True, et J0 a 2 pièces
+j0 = Joueur("J0", 3, Ville())
+j1 = Joueur("J1", 3, Ville())
+partie = Partie([j0, j1], 1)
+print(partie.achat_cartes())             # attendu : True, et J0 a 2 pièces
+print("Argent de J0 :", j0.argent, "(attendu : 2)")
+# Test 22 réussi
 
 # Test 23 : choix d'un adversaire par un joueur humain (tape 1)
 # j0 = Joueur("J0", 3, Ville())
