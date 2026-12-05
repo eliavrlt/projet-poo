@@ -293,6 +293,7 @@ j0 = Joueur("J0", 3, Ville())
 j1 = Joueur("J1", 3, Ville())
 partie = Partie([j0, j1], 1)
 print(partie.choisir_joueur(j0).nom)     # attendu : J1
+# Test 23 réussi
 
 # Test 24 : Chaîne de télévision (taper 1 pour viser J1)
 j0 = Joueur("J0", 3, Ville())
@@ -301,10 +302,11 @@ partie = Partie([j0, j1], 1)
 j0.ville.ajouter_carte(chaine)
 partie.paiement_violets(6)
 print(j0.argent, j1.argent)              # attendu : 8 et 5
-
+# Test 24 réussi
 
 # Test final : une partie complète entre deux IA
 ia1 = IA("IA 1", 3, Ville())
 ia2 = IA("IA 2", 3, Ville())
 partie = Partie([ia1, ia2], 50)
 partie.jouer()
+# Test final réussi
