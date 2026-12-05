@@ -5,10 +5,6 @@ if TYPE_CHECKING:
     from model.partie import Partie
     from model.banque import Banque
 
-"""
-ELIA : CE QU'IL ME RESTE A FAIRE : ajouter la banque pour les effets des cartes vertes speciales + une des violettes 
-"""
-
 # les differentes cartes
 class Etablissement:
     def __init__(self, nb: tuple[int, ...],
