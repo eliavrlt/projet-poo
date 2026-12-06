@@ -25,7 +25,7 @@ python main.py
 Pour tester une classe, utiliser la commande suivante :
 
 ```bash
-python -m tests.test_nom_classe
+python -m tests.test_{nom_classe}
 ```
 
 Par exemple, pour tester la classe Joueur :
