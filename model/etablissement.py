@@ -5,6 +5,8 @@ if TYPE_CHECKING:
     from model.partie import Partie
     from model.banque import Banque
 
+# Les affichages des événements (paiements, gains, échanges...)
+# sont maintenant gérés par la classe Affichage pour centraliser les messages du jeu.
 # les differentes cartes
 class Etablissement:
     def __init__(self, nb: tuple[int, ...],
@@ -56,12 +58,23 @@ class Rouge(Etablissement):
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
         joueur_actuel = partie.joueur_actuel
 
+        # On part de l'effet de base de la carte
+        effet = self._effet
+
+        # On ajoute le bonus du Centre commercial si le propriétaire le possède
         for monument in proprietaire.ville.monuments:
             if monument.nom == "Centre commercial":
-                self._effet += monument.appliquer_effet(self) # on ajoute 1 à l'effet de la boulangerie par ex si le joueur a centre commercial
-
-        montant = joueur_actuel.payer(self._effet)
+                effet += monument.appliquer_effet(self) # on ajoute 1 à l'effet de la boulangerie par ex si le joueur a centre commercial
+        
+        # Le joueur actuel paie le propriétaire de la carte
+        montant = joueur_actuel.payer(effet)
         proprietaire.recevoir_argent(montant)
+
+        # Affichage du paiement
+        if montant:
+            partie._affichage.afficher_paiement(
+                joueur_actuel, proprietaire, montant
+            )
 
 #revenus du joueur par la banque
 class Vert(Etablissement):
@@ -73,12 +86,17 @@ class Vert(Etablissement):
         return resultat in self._nb and mon_tour
 
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        effet = self._effet
+        # Ajout du bonus du Centre commercial
         for monument in proprietaire.ville.monuments:
             if monument.nom == "Centre commercial":
-                self._effet += monument.appliquer_effet(self)
+                effet += monument.appliquer_effet(self)
         
-        montant = partie.banque.retirer(self._effet)
+        montant = partie.banque.retirer(effet)
         proprietaire.recevoir_argent(montant)
+
+        # Affichage du gain
+        partie._affichage.afficher_gain(proprietaire, montant)
 
 #revenus du joueur par la banque
 class Bleu(Etablissement):
@@ -87,11 +105,13 @@ class Bleu(Etablissement):
         super().__init__(nb, nom, "bleu", effet, cout)
 
     def est_active(self, resultat:int, mon_tour:bool):
-            return resultat in self._nb
+        return resultat in self._nb
 
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
         montant = partie.banque.retirer(self._effet)
         proprietaire.recevoir_argent(montant)
+
+        partie._affichage.afficher_gain(proprietaire, montant)
 
 #cartes violettes
 class Stade(Violet):
@@ -104,6 +124,10 @@ class Stade(Violet):
             if joueur != proprietaire: #on selectionne donc tous les joueurs sauf le propriétaires
                 montant = joueur.payer(self._effet)
                 proprietaire.recevoir_argent(montant)
+                if montant:
+                    partie._affichage.afficher_paiement(
+                        joueur, proprietaire, montant
+                    )
 
 class Centre_daff(Violet):
     def __init__(self):
@@ -133,6 +157,10 @@ class Chaine(Violet):
         adversaire = partie.choisir_joueur(proprietaire)
         montant = adversaire.payer(self._effet)
         proprietaire.recevoir_argent(montant)
+        if montant:
+            partie._affichage.afficher_paiement(
+                adversaire, proprietaire, montant
+            )
 
 class Vert_Special(Vert):
     """ classe spéciale pour les cartes vertes n'ayant pas qu'un seul revenu"""
@@ -148,6 +176,8 @@ class Vert_Special(Vert):
         montant = partie.banque.retirer(gain)
         proprietaire.recevoir_argent(montant)
 
+        partie._affichage.afficher_gain(proprietaire, montant)
+
 class Rose(Etablissement):
     """
     Création d'une nouvelle carte Rose.
@@ -155,11 +185,17 @@ class Rose(Etablissement):
     et fait passer le tour du joueur suivant.
     """
     def __init__(self, nb: tuple[int, ...],
-                     nom: str, effet: int | str, cout: int):
-            super().__init__(nb, nom, "rose", effet, cout)
+                 nom: str, effet: int | str, cout: int):
+        super().__init__(nb, nom, "rose", effet, cout)
 
     def est_active(self, resultat:int, mon_tour:bool):
-            return resultat in self._nb and mon_tour
+        return resultat in self._nb and mon_tour
         
     def appliquer_effet(self, partie: "Partie", proprietaire: "Joueur"):
+        # Affiche le joueur dont le tour sera sauté à cause de la Station-service
+        joueur_passe = partie._joueurs[
+            (partie.indice_courant + 1) % len(partie._joueurs)
+        ]
+
+        partie._affichage.afficher_tour_passe(joueur_passe)
         partie.passer_tour_suivant()

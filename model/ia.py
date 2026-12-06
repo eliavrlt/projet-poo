@@ -47,7 +47,17 @@ class IA(Joueur):
         for nom in partie._reserve._cartes:
             carte = partie._reserve._cartes[nom]["objet"]
 
-            if partie._reserve.est_disponible(nom) and self.argent >= carte.cout:
+            deja_possedee = False
+
+            # Vérifier si l'IA possède déjà cet établissement violet
+            if isinstance(carte, Violet):
+                for etablissement in self.ville.etablissements:
+                    if etablissement.nom == carte.nom:
+                        deja_possedee = True
+
+            if (partie._reserve.est_disponible(nom)
+                and self.argent >= carte.cout
+                and not deja_possedee):
                 cartes_disponibles.append(nom)
 
         # On cherche les monuments que l'IA peut construire

@@ -196,3 +196,55 @@ class Affichage:
     def texte_choix_achat(self, reserve, joueur):
         """Établissements disponibles et monuments à construire, côte à côte."""
         return self.colonnes([self.bloc_reserve(reserve), self.bloc_monuments(joueur)])
+
+
+    def afficher_evenement(self, message: str):
+        """Affiche un événement qui se produit pendant la partie."""
+        print(message)
+
+
+    def afficher_paiement(self, payeur, beneficiaire, montant: int):
+        """Affiche un paiement entre deux joueurs."""
+        mot = "pièce" if montant == 1 else "pièces"
+        self.afficher_evenement(
+            f"{payeur.nom} paie {montant} {mot} à {beneficiaire.nom}."
+        )
+
+
+    def afficher_gain(self, joueur, montant: int):
+        """Affiche l'argent reçu par un joueur depuis la banque."""
+        if montant > 0:
+            mot = "pièce" if montant == 1 else "pièces"
+            self.afficher_evenement(
+                f"{joueur.nom} reçoit {montant} {mot} de la banque."
+            )
+
+
+    def afficher_achat(self, joueur, nom_carte: str):
+        """Affiche l'achat d'un établissement."""
+        self.afficher_evenement(
+            f"{joueur.nom} achète l'établissement : {nom_carte} !"
+        )
+
+
+    def afficher_construction(self, joueur, nom_monument: str):
+        """Affiche la construction d'un monument."""
+        self.afficher_evenement(
+            f"{joueur.nom} construit le monument : {nom_monument} !"
+        )
+
+
+    def afficher_echange(self, joueur1, carte1, joueur2, carte2):
+        """Affiche un échange de cartes entre deux joueurs."""
+        self.afficher_evenement(
+            f"{joueur1.nom} donne {carte1.nom} et reçoit "
+            f"{carte2.nom} de {joueur2.nom}."
+        )
+
+
+    def afficher_tour_passe(self, joueur):
+        """Affiche le joueur dont le tour est passé."""
+        self.afficher_evenement(
+            f"Le tour de {joueur.nom} est passé à cause de la Station-service."
+        )
+

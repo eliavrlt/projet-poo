@@ -276,7 +276,7 @@ class Partie:
                 self._banque.ajouter(prix)
                 carte = self._reserve.prendre_carte(nom)
                 self.joueur_actuel.ville.ajouter_carte(carte)
-                print(f"{joueur.nom} achète l'établissement : {nom} !")
+                self._affichage.afficher_achat(joueur, nom)
                 return True 
             
             print("Vous n'avez pas assez d'argent pour cet achat.")
@@ -296,7 +296,7 @@ class Partie:
                         self.joueur_actuel.payer(monument.cout)
                         self._banque.ajouter(monument.cout)
                         monument.construire()
-                        print(f"{joueur.nom} construit le monument : {monument.nom} !")
+                        self._affichage.afficher_construction(joueur, monument.nom)
                         return True
 
                     print("Vous n'avez pas assez d'argent pour construire ce monument.")
@@ -385,7 +385,7 @@ class Partie:
         apres1 = self._affichage.bloc_ville(joueur1, " (après)")
         apres2 = self._affichage.bloc_ville(joueur2, " (après)")
 
-        print(f"\n{joueur1.nom} donne {carte1.nom} et reçoit {carte2.nom} de {joueur2.nom}")
+        self._affichage.afficher_echange(joueur1, carte1, joueur2, carte2)
         print(self._affichage.colonnes([avant1, avant2, apres1, apres2]))
         print()
         
