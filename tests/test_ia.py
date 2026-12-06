@@ -1,8 +1,9 @@
 from model.joueur import Joueur
-from model.ia import IA, IA_plus_cher
+from model.ia import IA, IA_plus_cher, IA_Analytique
 from model.ville import Ville
 from model.partie import Partie
 from model.etablissement import Centre_daff, Violet
+from model.initialisation import champ_ble, ferme, mine, boulangerie
 
 joueur1 = IA("IA 1", 3, Ville())
 joueur2 = IA("IA 2", 3, Ville())
@@ -153,3 +154,66 @@ noms = [carte.nom for carte in cartes]
 choix = ia.achat_cartes(partie)
 
 assert choix is None or choix in noms
+
+
+# Tests de IA_Analytique
+
+print("\n--- Tests de IA_Analytique ---")
+
+# Test 1 : choisir l'adversaire qui possède la carte échangeable la plus chère
+ia = IA_Analytique("IA analytique", 10, Ville())
+adversaire1 = Joueur("Joueur 1", 10, Ville())
+adversaire2 = Joueur("Joueur 2", 10, Ville())
+
+partie = Partie([ia, adversaire1, adversaire2], 50)
+
+adversaire1.ville.ajouter_carte(champ_ble)
+adversaire2.ville.ajouter_carte(mine)
+
+choix = ia.choisir_joueur(partie)
+
+print("\nTest 1 : choisir_joueur()")
+print("Adversaire choisi :", choix.nom)
+assert choix is adversaire2
+#Test 1 réussi
+
+# Test 2 : choisir sa carte échangeable la moins chère
+ia.ville.ajouter_carte(mine)
+ia.ville.ajouter_carte(champ_ble)
+
+carte = ia.choisir_carte(partie, ia)
+
+print("\nTest 2 : choisir_carte() dans sa propre ville")
+print("Carte choisie :", carte.nom)
+assert carte is champ_ble
+#Test 2 réussi
+
+# Test 3 : choisir la carte échangeable la plus chère chez l'adversaire
+carte = ia.choisir_carte(partie, adversaire2)
+
+print("\nTest 3 : choisir_carte() chez l'adversaire")
+print("Carte choisie :", carte.nom)
+assert carte is mine
+#Test 3 réussi
+
+# Test 4 : ignorer les établissements violets
+adversaire3 = Joueur("Joueur 3", 10, Ville())
+partie = Partie([ia, adversaire3], 50)
+
+adversaire3.ville.etablissements.clear()
+adversaire3.ville.ajouter_carte(Centre_daff())
+
+choix = ia.choisir_joueur(partie)
+
+print("\nTest 4 : ignorer les établissements violets")
+print("Adversaire choisi :", choix)
+assert choix is None
+#Test 4 réussi
+
+# Test 5 : aucune carte échangeable chez le joueur
+carte = ia.choisir_carte(partie, adversaire3)
+
+print("\nTest 5 : aucune carte échangeable")
+print("Carte choisie :", carte)
+assert carte is None
+#Test 5 réussi
