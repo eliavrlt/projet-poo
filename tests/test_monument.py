@@ -1,5 +1,6 @@
 
-from model.monument import Gare, Parc_attraction, Tour_radio
+from model.monument import Gare, Parc_attraction, Tour_radio, Centre_commercial
+from model.initialisation import boulangerie, ferme
 from model.partie import Partie
 from model.joueur import Joueur
 from model.ville import Ville
@@ -65,3 +66,20 @@ print("Sans relance :", tour.appliquer_effet(partie, [3, 6], False))
 print("Avec relance :", tour.appliquer_effet(partie, [3, 6], True))
 # Résultat attendu : une nouvelle liste de deux résultats
 # Test 3 réussi
+
+centre=Centre_commercial()
+
+print("Nom :", centre.nom)
+print("Coût :", centre.cout)
+print("État initial :", centre.construit)
+# Résultat attendu : Tour radio, 22, False
+
+print("Sans construction :", centre.appliquer_effet(boulangerie))
+# Résultat attendu : 0
+
+centre.construire()
+print("possède une des cartes :", centre.appliquer_effet(boulangerie))
+# Résultat attendu : 1
+
+print("ne possède pas une des cartes :", centre.appliquer_effet(ferme))
+# Résultat attendu : 0
