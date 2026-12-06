@@ -188,7 +188,9 @@ class Affichage:
         lignes = [self.section("Monuments à construire")]
         for monument in joueur.ville.monuments:
             if not monument.construit:
-                lignes.append(f"{monument.nom} | {monument.cout} pièces")
+                lignes.append(
+                    f"{monument.nom} | {monument.cout} pièces | effet : {monument.effet}"
+                )
         return lignes
 
     def texte_choix_achat(self, reserve, joueur):

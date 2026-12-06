@@ -33,7 +33,7 @@ class Monument:
 
 class Gare(Monument):
     def __init__(self):
-        super().__init__("Gare", 4, "permet de macer 2 dés")
+        super().__init__("Gare", 4, "permet de lancer 1 ou 2 dés")
 
     def appliquer_effet(self):
         if self.construit:
