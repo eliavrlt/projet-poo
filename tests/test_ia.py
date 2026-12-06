@@ -123,5 +123,33 @@ print("Établissements de IA 1 :", [c.nom for c in joueur1.ville.etablissements]
 print("Établissements de IA 2 :", [c.nom for c in joueur2.ville.etablissements])
 # Test 8  réussi
 
-partie = Partie([joueur1, joueur3], 50)
-partie.jouer()
+"""test pour la deuxieme IA"""
+# Test 1 : aucune carte achetable
+ia = IA_plus_cher("IA stratégique", 0, Ville())
+partie = Partie([ia, adversaire], 50)
+
+assert ia.achat_cartes(partie) is None
+
+
+# Test 2 : argent inférieur à 4 pièces
+ia = IA_plus_cher("IA stratégique", 3, Ville())
+partie = Partie([ia, adversaire], 50)
+
+cartes = partie.cartes_achetables()
+noms = [carte.nom for carte in cartes]
+
+choix = ia.achat_cartes(partie)
+
+assert choix is None or choix in noms
+
+
+# Test 3 : argent supérieur ou égal à 4 pièces
+ia = IA_plus_cher("IA stratégique", 8, Ville())
+partie = Partie([ia, adversaire], 50)
+
+cartes = partie.cartes_achetables()
+noms = [carte.nom for carte in cartes]
+
+choix = ia.achat_cartes(partie)
+
+assert choix is None or choix in noms
