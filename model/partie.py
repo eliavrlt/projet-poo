@@ -263,6 +263,12 @@ class Partie:
             
             carte = self._reserve._cartes[nom]["objet"] # ici j'ai recupere l'objet 
                                                        #pour pouvoir acceder au cout de la carte
+            # Vérifier si le joueur possède déjà cet établissement violet
+            if isinstance(carte, Violet):
+                for etablissement in joueur.ville.etablissements:
+                    if etablissement.nom == carte.nom:
+                        print("Vous possédez déjà cet établissement violet.")
+                        return False
             prix = carte.cout
 
             if self.joueur_actuel.argent >= prix:
@@ -391,10 +397,17 @@ class Partie:
         for nom in self._reserve._cartes:
             carte = self._reserve._cartes[nom]["objet"]
             if self._reserve.est_disponible(nom) and joueur._argent >= carte._cout:
-                if isinstance(carte, Violet) and carte in joueur.ville.etablissements:
-                    continue
-                cartes.append(carte)
+                if isinstance(carte, Violet):
+                    deja_possedee = False
 
+                    for etablissement in joueur.ville.etablissements:
+                        if etablissement.nom == carte.nom:
+                            deja_possedee = True
+
+                    if deja_possedee:
+                        continue
+
+                cartes.append(carte)
         # Les monuments
         for nom in joueur.ville.monuments:
             if not nom.construit and joueur._argent >= nom._cout:

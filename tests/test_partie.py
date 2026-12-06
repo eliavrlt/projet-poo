@@ -206,8 +206,23 @@ for carte in partie.cartes_achetables():
 print("Stade achetable après achat :", "Stade" in noms, "(attendu : False)")
 # Test 15 réussi
 
+# Test 16 : achat refusé si le joueur possède déjà l'établissement violet
+j0 = Joueur("J0", 20, Ville())
+j1 = Joueur("J1", 3, Ville())
+partie = Partie([j0, j1], 1)
 
-# Test 16 : echanger_carte()
+j0.ville.ajouter_carte(stade)
+argent_avant = j0.argent
+
+print("\nTest 16 : achat d'un Stade déjà possédé")
+resultat = partie.achat_cartes()
+print("Achat effectué :", resultat, "(attendu : False)")
+print("Argent de J0 :", j0.argent, "(attendu :", argent_avant, ")")
+print("Nombre de Stades :", sum(1 for carte in j0.ville.etablissements if carte.nom == "Stade"), "(attendu : 1)")
+# Test 16 réussi
+
+
+# Test 17 : echanger_carte()
 j0 = Joueur("J0", 3, Ville())
 j1 = Joueur("J1", 3, Ville())
 partie = Partie([j0, j1], 1)
@@ -219,10 +234,10 @@ partie.echanger_carte(j0, j1, ferme, mine)
 print("J0 possède la Mine :", mine in j0.ville.etablissements, "(attendu : True)")
 print("J0 possède la Ferme :", ferme in j0.ville.etablissements, "(attendu : False)")
 print("J1 possède la Ferme :", ferme in j1.ville.etablissements, "(attendu : True)")
-# Test 16 réussi
+# Test 17 réussi
 
 
-# Test 17 : victoire()
+# Test 18 : victoire()
 j0 = Joueur("J0", 3, Ville())
 j1 = Joueur("J1", 3, Ville())
 partie = Partie([j0, j1], 1)
@@ -232,10 +247,10 @@ print("Au départ :", partie.victoire(), "(attendu : False)")
 for monument in j0.ville.monuments:
     monument.construire()
 print("Avec les 4 monuments :", partie.victoire(), "(attendu : True)")
-# Test 17 réussi
+# Test 18 réussi
 
 
-# Test 18 : la Tour radio relance avec le générateur de la partie
+# Test 19 : la Tour radio relance avec le générateur de la partie
 partie = Partie([Joueur("J0", 3, Ville()), Joueur("J1", 3, Ville())], 5)
 partie_identique = Partie([Joueur("J0", 3, Ville()), Joueur("J1", 3, Ville())], 5)
 tour = Tour_radio()
@@ -244,10 +259,10 @@ tour.construire()
 print("\nTest 18 : Tour radio")
 print("Avec relance :", tour.appliquer_effet(partie, [3], True), "(attendu :", partie_identique.lancer_des(1), ")")
 print("Sans relance :", tour.appliquer_effet(partie, [3], False), "(attendu : [3])")
-# Test 18 réussi
+# Test 19 réussi
 
 
-# Test 19 : le Parc d'attractions fait rejouer sur un double
+# Test 20 : le Parc d'attractions fait rejouer sur un double
 parc = Parc_attraction()
 
 print("\nTest 19 : Parc d'attractions")
@@ -255,10 +270,10 @@ print("Pas construit, double :", parc.rejouer([3, 3]), "(attendu : False)")
 parc.construire()
 print("Construit, double :", parc.rejouer([3, 3]), "(attendu : True)")
 print("Construit, pas de double :", parc.rejouer([3, 4]), "(attendu : False)")
-# Test 19 réussi
+# Test 20 réussi
 
 
-# Test 20 : achat_cartes() par une IA
+# Test 21 : achat_cartes() par une IA
 ia1 = IA("IA 1", 3, Ville())
 ia2 = IA("IA 2", 3, Ville())
 partie = Partie([ia1, ia2], 3)
@@ -266,10 +281,10 @@ partie = Partie([ia1, ia2], 3)
 print("\nTest 20 : achat par une IA")
 achat = partie.achat_cartes()
 print("Achat effectué :", achat, "(attendu : True ou False)")
-# Test 20 réussi
+# Test 21 réussi
 
 
-# Test 21 : un tour complet d'une IA
+# Test 22 : un tour complet d'une IA
 ia1 = IA("IA 1", 3, Ville())
 ia2 = IA("IA 2", 3, Ville())
 partie = Partie([ia1, ia2], 4)
@@ -278,31 +293,31 @@ print("\nTest 21 : un tour complet")
 resultats, total = partie.tour_joueur()
 print("Dés :", resultats, "| total :", total, "(attendu : total = somme des dés)")
 print("Joueur actuel :", partie.joueur_actuel.nom, "(attendu : IA 2)")
-# Test 21 réussi
+# Test 22 réussi
 
-# Test 22 : achat d'une Ferme par un joueur humain (taper puis Ferme)
+# Test 23 : achat d'une Ferme par un joueur humain (taper puis Ferme)
 j0 = Joueur("J0", 3, Ville())
 j1 = Joueur("J1", 3, Ville())
 partie = Partie([j0, j1], 1)
 print(partie.achat_cartes())             
 print("Argent de J0 :", j0.argent, "(attendu : True, et J0 a 2 pièces)")
-# Test 22 réussi
+# Test 23 réussi
 
-# Test 23 : choix d'un adversaire par un joueur humain (taper 1)
+# Test 24 : choix d'un adversaire par un joueur humain (taper 1)
 j0 = Joueur("J0", 3, Ville())
 j1 = Joueur("J1", 3, Ville())
 partie = Partie([j0, j1], 1)
 print(partie.choisir_joueur(j0).nom)     # attendu : J1
-# Test 23 réussi
+# Test 24 réussi
 
-# Test 24 : Chaîne de télévision (taper 1 pour viser J1)
+# Test 25 : Chaîne de télévision (taper 1 pour viser J1)
 j0 = Joueur("J0", 3, Ville())
 j1 = Joueur("J1", 10, Ville())
 partie = Partie([j0, j1], 1)
 j0.ville.ajouter_carte(chaine)
 partie.paiement_violets(6)
 print(j0.argent, j1.argent)              # attendu : 8 et 5
-# Test 24 réussi
+# Test 25 réussi
 
 # Test final : une partie complète entre deux IA
 ia1 = IA("IA 1", 3, Ville())
